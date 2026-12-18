@@ -1,0 +1,34 @@
+url: https://boulingua.github.io/boulinguaLab/
+destination: site
+part_of: '<a href="https://boulingua.github.io/website/">Boulingua</a>'
+template:
+  package: themakR
+  includes:
+    in_header: |
+      <meta name="theme-color" content="#1565c0">
+      <style>.page-header:has(.cttir-readme-logo) > img.logo, body:has(.cttir-vignette-logo) .page-header > img.logo { display:none; }</style>
+home:
+  title: "Boulingua Lab"
+  sidebar:
+    structure: [links, license, citation, authors]
+navbar:
+  components:
+    articles:
+      text: Guides
+      menu:
+        - text: "English"
+          href: articles/getting-started.html
+        - text: "Deutsch"
+          href: articles/getting-started-de.html
+        - text: "Français"
+          href: articles/getting-started-fr.html
+articles:
+  - title: "First lesson · Erste Einheit · Première unité"
+    contents: [getting-started, getting-started-de, getting-started-fr]
+reference:
+  - title: Study a course
+    contents: [run_app, courses, export_course]
+  - title: Review progress
+    contents: [practice_history, progress_path]
+  - title: Local feedback and speech
+    contents: [local_status, install_model, review_answer, learning_advice, transcribe_answer]

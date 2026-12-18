@@ -1,0 +1,131 @@
+---
+title: "First lesson in Boulingua Lab"
+lang: en
+output:
+  rmarkdown::html_vignette:
+    mathjax: null
+vignette: >
+  %\VignetteIndexEntry{First lesson in Boulingua Lab}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+resource_files:
+  - figures/logo.svg
+  - figures/logo-dark.svg
+---
+
+<!-- cttir-vignette-logo: start -->
+<style>
+.cttir-vignette-logo { float: right; width: 120px; max-width: 30%; margin: 0 0 1rem 1.5rem; }
+.cttir-vignette-logo img { width: 100%; height: auto; border: 0; background: transparent; box-shadow: none; }
+.cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+.cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+  .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+}
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+</style>
+<div class="cttir-vignette-logo">
+  <img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="Boulingua Lab" width="120" height="139" />
+  <img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="Boulingua Lab" width="120" height="139" />
+</div>
+<!-- cttir-vignette-logo: end -->
+
+<style>
+html:not([data-bs-theme]) body {font: 16px/1.6 Inter,system-ui,sans-serif;max-width:49rem;padding:1.3rem;background:#fafafa;color:#212121}
+html:not([data-bs-theme]) a {color:#1565c0;text-decoration:underline}
+html:not([data-bs-theme]) code {font-family:"JetBrains Mono",monospace}
+html:not([data-bs-theme]) pre {padding:1em;overflow:auto}
+@media (prefers-color-scheme: dark) {
+  html:not([data-bs-theme]) body {background:#212121;color:#fafafa}
+  html:not([data-bs-theme]) a {color:#90caf9}
+  html:not([data-bs-theme]) pre,html:not([data-bs-theme]) code {background:#303030;color:#fafafa}
+  html:not([data-bs-theme]) code span {color:inherit}
+}
+</style>
+
+In this example, you practise introducing yourself in German and prepare a course for offline study. The procedure is the same for English and French. The examples use a temporary progress file, leaving your own record unchanged.
+
+## Choose a course
+
+```{r}
+library(boulinguaLab)
+catalogue <- courses()
+table(catalogue$lang)
+head(subset(catalogue, lang == "de", select = c(course, label)), 5)
+```
+
+For each language, the catalogue lists five CEFR courses from A1 to C1, six G + M courses for years 5–10 and nine E courses for years 5–13. Each course comprises twelve units. In R, use the identifiers in the `course` column. The levels indicate teaching objectives and do not certify proficiency.
+
+## Try the illustrated worksheet
+
+```{r}
+unit <- lesson("daf-a1", 1)
+unit$info$title
+unit$info$cartoon_alt
+unit$steps$phase
+```
+
+```{r, echo=FALSE, results='asis'}
+drawing <- base64enc::dataURI(data = charToRaw(enc2utf8(unit$info$cartoon_svg)),
+                              mime = "image/svg+xml")
+cat(sprintf('<img src="%s" width="370" lang="de" alt="%s" />',
+            drawing, unit$info$cartoon_alt))
+```
+
+Look at the two people waving. How might you greet a friend? What would you say to a teacher? Try *Hallo!* and *Guten Morgen!* Click the drawing in the app to enlarge or save it.
+
+```{r, results='asis'}
+tasks <- subset(unit$fields, phase == "practise")
+cat(tasks$prompt[1])
+```
+
+In R, start the app and choose **German → A1 → Begrüßung und Name**. Select **Practise**. Type all five forms in the first field, in order. Select **Submit answers**, then **Compare with the answer guide**. You can revise a submission. In **Apply**, introduce yourself using a fictional name.
+
+```{r, eval=FALSE}
+run_app(interface = "en")
+```
+
+Use the **DE · FR · EN** slider to change the interface language while editing. Your draft remains visible. Select the course language separately in the sidebar. On subsequent visits, `run_app()` restores the last slider setting and activity saved in the progress file.
+
+## Take one course offline
+
+```{r}
+file <- tempfile(fileext = ".sqlite")
+export_course(file, "daf-a1")
+courses(file)
+stopifnot(identical(lesson("daf-a1", 1, db = file)$fields, unit$fields))
+unlink(file)
+```
+
+To retain a copy, replace `tempfile()` with a new file name and omit `unlink()`. Open the saved file with `run_app(db = file)`. To save all courses, omit the course identifier from `export_course()`. The database includes the illustrations and texts. PDF links open the original course sites online.
+
+## Plan a review
+
+```{r}
+record <- tempfile(fileext = ".sqlite")
+plan <- study_plan("daf-a1", progress = record, interface = "en")
+head(plan[c("number", "title", "done", "total", "action")], 3)
+nrow(practice_history(progress = record))
+unlink(record)
+```
+
+A new progress file contains no attempts. Drafts are stored separately. A unit is complete once you submit every field in **Practise** and **Apply**. The **Study plan** gives priority to reviews that are due and work that remains incomplete. The activity with the lowest score determines whether the next review is due in one, three or seven days. Use `progress_path()` to locate your file. It contains your answers and should remain private.
+
+## Optional spoken and written feedback
+
+Start Ollama locally and install `ollamar` in R. In **Local models**, check the estimated RAM and CPU requirements before downloading a compatible model. A GPU is optional. Compare the verb in the example with the answer guide even if the model accepts the response.
+
+```{r, eval=FALSE}
+local_status()
+review_answer("Stelle dich kurz vor.", "Ich kommen aus Basel.",
+              language = "Deutsch", feedback_language = "en")
+learning_advice("daf-a1", feedback_language = "en")
+```
+
+With `whisper-cli` and a multilingual model specified in `BOULINGUA_WHISPER_MODEL`, you can record up to 60 seconds. Check the transcript before requesting feedback. The model assesses the text and cannot evaluate pronunciation. Its suggestions and scores are intended for practice. The plan for three sessions uses a course summary that excludes individual answers.
+
+[S. Le Boulanger · Boulingua](https://boulingua.github.io/website/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

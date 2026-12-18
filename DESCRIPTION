@@ -1,0 +1,24 @@
+Package: boulinguaLab
+Title: Practise Languages with Offline Boulingua Courses
+Version: 0.3.0
+Authors@R: c(person("R.", "Heller", email = "58561665+r-heller@users.noreply.github.com",
+    role = c("aut", "cre")), person("S.", "Le Boulanger", role = c("ctb", "cph"),
+    comment = "Original Boulingua teaching materials"))
+Description: Study German, English and French in a local 'Shiny' application.
+    Provides read-only course databases, interactive worksheets, learner
+    records, practice schedules, and optional local feedback with 'Ollama'
+    and transcription with 'whisper.cpp'. No account is required.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: base64enc, callr, commonmark, DBI, digest, httr2, jsonlite,
+    later, processx, ps, RSQLite, shiny (>= 1.8.0), stringi
+Suggests: knitr, rmarkdown, ollamar (>= 1.2.2), testthat (>= 3.1.0)
+SystemRequirements: Ollama (optional), whisper.cpp and a multilingual model
+    (optional)
+VignetteBuilder: knitr
+Config/Needs/website: CTTIR/themakR
+URL: https://boulingua.github.io/boulinguaLab/, https://github.com/boulingua/boulinguaLab
+BugReports: https://github.com/boulingua/boulinguaLab/issues
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0
