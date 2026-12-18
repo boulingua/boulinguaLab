@@ -14,7 +14,11 @@ for (course in catalog$courses$course) {
       f <- one$fields[one$fields$phase == phase, ]
       empty <- fetch_drafts(con, f)
       html <- as.character(unit_view(one, phase, empty, data.frame(), plan, language, FALSE, FALSE))
-      stopifnot(length(gregexpr("data-field=", html, fixed = TRUE)[[1]]) == nrow(f),
+      stopifnot(grepl(paste0('data-cartoon="', one$info$cartoon, '"'), html, fixed = TRUE),
+                grepl(svg_uri(one$info$cartoon_svg), html, fixed = TRUE),
+                grepl('class="stimulus"', html, fixed = TRUE) ==
+                  nzchar(one$steps$stimulus[one$steps$phase == phase]),
+                length(gregexpr("data-field=", html, fixed = TRUE)[[1]]) == nrow(f),
                 grepl("data-field=", html, fixed = TRUE),
                 !grepl("-teacher.pdf|<script|<iframe|onerror=|javascript:", html, ignore.case = TRUE))
       if (phase %in% c("practise", "apply")) {

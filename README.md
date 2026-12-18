@@ -2,7 +2,7 @@
 
 Mit **boulinguaR** kannst du in einer lokalen Shiny-App Deutsch, Englisch und Französisch lernen. Wähle einen Kurs, bearbeite das Lernblatt direkt im Browser und steige beim nächsten Start an deiner letzten Stelle wieder ein. Alle 33 Kurse sind im Paket enthalten.
 
-[Gesamte Kursdatenbank herunterladen](https://github.com/boulingua/boulinguaR/releases/download/v0.1.0/boulingua.sqlite) · [Einzelne Kurse](docs/downloads.md) · [Einrichtung und Datenschutz](docs/local.md)
+[Gesamte Kursdatenbank herunterladen](https://github.com/boulingua/boulinguaR/releases/download/v0.2.0/boulingua.sqlite) · [Einzelne Kurse](docs/downloads.md) · [Einrichtung und Datenschutz](docs/local.md)
 
 ![Das Sprachstudio zeigt die erste Einheit des Deutschkurses A1 mit Kursauswahl, Lernzielen und den Phasen des Lernblatts.](docs/lernen.png)
 
@@ -12,7 +12,7 @@ Für die Installation brauchst du R ab Version 4.1 und einen Internetzugang. Bei
 
 ```r
 install.packages("remotes")
-remotes::install_github("boulingua/boulinguaR@v0.1.0", upgrade = "never")
+remotes::install_github("boulingua/boulinguaR@v0.2.0", upgrade = "never")
 boulinguaR::run_app()
 ```
 
@@ -28,6 +28,7 @@ Wähle zum Beispiel **Deutsch → A1 → Begrüßung und Name**. Lies den Dialog
 | [Englisch](https://boulingua.github.io/efl/) | 15 | 180 | Klassen 5–10 G + M und 5–13 E |
 | [Französisch](https://boulingua.github.io/fle/) | 13 | 156 | Klassen 6–10 G + M und 6–13 E |
 
+- **[254 Zeichnungen](https://github.com/boulingua/illustrations/blob/v1.0.0/GALERIE.md)** passend zu den Lernblättern. Klicke auf das Motiv, um es zu vergrößern oder mit Lizenzzeile als SVG zu speichern. Bilder und Bildtitel sind auch offline verfügbar.
 - **396 digitale Lernblätter** mit Lesetexten, gruppierten Übungsfeldern, eigenen Beiträgen, Rückblick und Lösungshinweisen. Wo die Druckfassung eine Wortliste anbietet, gibt es Felder für eigene Beispiele. 256 Einheiten enthalten zusätzlich einen Worttest mit direktem Abgleich.
 - **396 freiwillige Prüfungsübungen** mit Antwortfeld. Einzelne Aufgaben setzen Vorlesen, Partnerarbeit oder die Originalseite voraus. Die formale Prüfung der Aufgaben durch die Kursredaktion steht teilweise aus. Es gibt keine Zertifizierung oder automatische Einstufung.
 - **Lernplan und Verlauf** mit offenen Aufgaben, Wiederholungsterminen, Selbstbewertungen, Worttests und optionalen Modellrückmeldungen. Alle Übungs- und Anwendungsfelder einer Einheit abzugeben zählt als Abschluss. Der Lernplan zeigt die letzten 50 Antworten. Die R-Funktion `practice_history()` liefert den gesamten Verlauf.
@@ -43,13 +44,14 @@ library(boulinguaR)
 courses()
 unit <- lesson("daf-a1", 1)
 unit$info$title
+unit$info$cartoon_alt
 subset(unit$fields, phase == "practise", select = c(position, prompt))
 
 export_course("deutsch-a1.sqlite", "daf-a1")
 run_app(db = "deutsch-a1.sqlite")
 ```
 
-Der Export enthält ausschließlich Lehrmaterial. Die App akzeptiert geprüfte SQLite-Dateien der installierten Version. Mit `progress_path()` findest du die separate persönliche Lerndatei. Für mehrere Personen am selben Rechner verwende eigene Betriebssystemkonten oder getrennte Dateien mit `run_app(progress = "mein-lernstand.sqlite")`.
+Der Export enthält ausschließlich Lehrmaterial. Die App erkennt unveränderte Downloads der Versionen 0.1.0 und 0.2.0 an ihrer Prüfsumme und öffnet die aktuelle bebilderte Fassung aus dem Paket. Die bisherigen Eingabefelder und Lernstände bleiben erhalten. Mit `progress_path()` findest du die separate persönliche Lerndatei. Für mehrere Personen am selben Rechner verwende eigene Betriebssystemkonten oder getrennte Dateien mit `run_app(progress = "mein-lernstand.sqlite")`.
 
 ## Entwicklung und Nutzungsrechte
 

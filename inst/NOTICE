@@ -4,3 +4,9 @@ https://creativecommons.org/licenses/by-sa/4.0/
 The sources table in each SQLite database includes notices, licences,
 adaptation details and immutable upstream revisions.
 Source Sans 3, regular and bold, from boulingua/daf (see app/OFL-1.1-SourceSans3.txt).
+
+Worksheet illustrations by S. Le Boulanger, Boulingua, CC BY-SA 4.0
+https://github.com/boulingua/illustrations/tree/v1.0.0
+The drawings include a visible attribution line. The illustrations table
+records per-image source links, SHA-256 digests, attribution and licence.
+The separate French exam image is from the cited Boulingua FLE task.

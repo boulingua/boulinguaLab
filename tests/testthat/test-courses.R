@@ -28,7 +28,13 @@ test_that("every downloadable database works in isolation and has no learner tab
     actual <- courses(dest)$course
     if (course != "boulingua") expect_identical(actual, course)
     con <- DBI::dbConnect(RSQLite::SQLite(), dest, flags = RSQLite::SQLITE_RO)
-    expect_setequal(DBI::dbListTables(con), c("sources", "courses", "units", "steps", "fields"))
+    expect_setequal(DBI::dbListTables(con), c("sources", "courses", "units", "steps", "fields", "illustrations"))
+    imgs <- DBI::dbGetQuery(con, "SELECT id, svg, sha256 FROM illustrations")
+    ids <- DBI::dbGetQuery(con, "SELECT DISTINCT cartoon FROM units")$cartoon
+    expect_setequal(imgs$id, ids)
+    expect_true(all(vapply(seq_len(nrow(imgs)), function(j) {
+      digest::digest(charToRaw(enc2utf8(imgs$svg[j])), algo = "sha256", serialize = FALSE) == imgs$sha256[j]
+    }, logical(1))))
     expect_equal(nrow(DBI::dbGetQuery(con, "PRAGMA foreign_key_check")), 0L)
     expect_identical(DBI::dbGetQuery(con, "PRAGMA integrity_check")[[1]], "ok")
     DBI::dbDisconnect(con)

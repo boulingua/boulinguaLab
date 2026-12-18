@@ -58,3 +58,14 @@ test_that("an existing unrelated database remains intact", {
   expect_error(open_record(p))
   unlink(p)
 })
+
+test_that("a different database with a drafts table stays unchanged", {
+  p <- tempfile()
+  con <- DBI::dbConnect(RSQLite::SQLite(), p)
+  DBI::dbExecute(con, "CREATE TABLE drafts(note TEXT)")
+  DBI::dbDisconnect(con)
+  before <- digest::digest(file = p)
+  expect_error(open_record(p), "Lerndatei")
+  expect_identical(digest::digest(file = p), before)
+  unlink(p)
+})

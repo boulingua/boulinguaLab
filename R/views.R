@@ -21,6 +21,36 @@ prose <- function(text) {
   tags$div(class = "prose", shiny::HTML(commonmark::markdown_html(text, extensions = "table")))
 }
 
+svg_uri <- function(svg) {
+  paste0("data:image/svg+xml;base64,", base64enc::base64encode(charToRaw(enc2utf8(svg))))
+}
+
+drawing <- function(info, lang) {
+  src <- svg_uri(info$cartoon_svg)
+  shiny::tagList(
+    tags$button(type = "button", class = "drawing", id = "expand-art", 'aria-haspopup' = "dialog",
+      'aria-controls' = "art", title = "Bild vergr\u00f6\u00dfern",
+      tags$img(src = src, alt = info$cartoon_alt, lang = lang, 'data-cartoon' = info$cartoon),
+      tags$span(class = "zoom", 'aria-label' = "Vergr\u00f6\u00dfern", "+")),
+    tags$dialog(id = "art", 'aria-labelledby' = "art-title",
+      tags$div(class = "spread", tags$h2(id = "art-title", lang = lang, info$cartoon_alt),
+        tags$button(type = "button", id = "close-art", "Schlie\u00dfen")),
+      tags$img(src = src, alt = info$cartoon_alt, lang = lang),
+      tags$div(class = "links",
+        tags$a(href = src, download = paste0("boulingua-", info$cartoon, ".svg"), "SVG speichern"),
+        link("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
+        link(paste("Motiv", info$cartoon), info$cartoon_source))))
+}
+
+step_view <- function(text, stimulus) {
+  if (!nzchar(stimulus)) return(prose(text))
+  pattern <- "!\\[([^]]+)\\]\\(stimulus-place\\.png\\)"
+  alt <- regmatches(text, regexec(pattern, text))[[1]][2]
+  parts <- strsplit(text, pattern)[[1]]
+  shiny::tagList(prose(parts[1]), tags$img(class = "stimulus", src = stimulus,
+                                           alt = alt), prose(parts[2]))
+}
+
 options_for <- function(values, texts, current) {
   lapply(seq_along(values), function(i) {
     tags$option(value = values[i], selected = if (values[i] == current) "selected", texts[i])
@@ -104,7 +134,7 @@ unit_view <- function(data, phase, fields, h, plan, lang, speech, model) {
         tags$h1(info$title),
         tags$div(class = "links", link("Lernblatt PDF", info$worksheet),
           link("Folien PDF", info$slides), link("Kursseite", info$website))),
-      tags$div(class = "drawing", 'aria-hidden' = "true", shiny::HTML(app_file("dialog.svg")))),
+      drawing(info, lang)),
     tags$nav(class = "phases", 'aria-label' = "Lernphasen",
       lapply(steps$phase, function(p) button(labels[[p]], "phase", p,
                          if (p == phase) "active" else "", 'aria-current' = if (p == phase) "step"))),
@@ -118,7 +148,7 @@ unit_view <- function(data, phase, fields, h, plan, lang, speech, model) {
         if (nzchar(info$exam_pdf)) link("\u00dcbungsblatt PDF", info$exam_pdf)),
       if (phase %in% c("practise", "apply", "words")) tags$details(
         tags$summary("Lesetext und Beispiele nachschlagen"), prose(info$reading)),
-      tags$div(lang = lang, prose(steps$body[pos])),
+      tags$div(lang = lang, step_view(steps$body[pos], steps$stimulus[pos])),
       if (phase == "practise") tags$p(class = "hint",
         "Schreibe die Teilantworten pro Aufgabe in ein Feld. Nummeriere sie wie auf dem Lernblatt."),
       tags$div(class = "fields",
@@ -144,6 +174,7 @@ unit_view <- function(data, phase, fields, h, plan, lang, speech, model) {
       tags$details(class = "refs", tags$summary("Quellen und Lizenz"),
         tags$p("S. Le Boulanger \u00b7 Boulingua \u00b7 F\u00fcr digitale Formulare bearbeitet \u00b7 ",
                link("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
+               " \u00b7 ", link(paste("Zeichnung", info$cartoon), info$cartoon_source),
                " \u00b7 ", link("Quellfassung", info$source)), prose(info$refs))))
 }
 

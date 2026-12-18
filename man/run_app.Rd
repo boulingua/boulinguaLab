@@ -12,7 +12,8 @@ run_app(
 )
 }
 \arguments{
-\item{db}{Optional standalone SQLite database from this package release.}
+\item{db}{Optional unmodified 0.1.0 or 0.2.0 SQLite export. Its checksum
+selects the corresponding illustrated course snapshot in the package.}
 
 \item{progress}{Path to a separate private learning record.}
 

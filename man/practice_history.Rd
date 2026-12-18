@@ -12,7 +12,7 @@ study_plan(course, progress = progress_path(), db = NULL, today = Sys.Date())
 \arguments{
 \item{progress}{Path of the learner's private database.}
 
-\item{db}{Optional course file for this version.}
+\item{db}{Optional unmodified 0.1.0 or 0.2.0 course export.}
 
 \item{course}{Course identifier.}
 

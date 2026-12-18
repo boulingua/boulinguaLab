@@ -11,7 +11,14 @@ open_record <- function(path) {
   tryCatch({
     DBI::dbExecute(con, "PRAGMA busy_timeout=5000")
     tables <- DBI::dbListTables(con)
-    if (length(tables) && !"drafts" %in% tables) stop("Bitte eine eigene Lerndatei verwenden.")
+    schema <- list(drafts = c("field", "answer", "spoken"),
+                   attempts = c("id", "field", "answer", "spoken", "source", "score", "feedback", "stamp"),
+                   advice = c("course", "latest", "day", "model", "plan"),
+                   bookmark = c("slot", "unit", "phase"))
+    if (length(tables) && (!setequal(tables, names(schema)) ||
+        !all(vapply(tables, function(t) identical(DBI::dbListFields(con, t), schema[[t]]), logical(1))))) {
+      stop("Bitte eine eigene Lerndatei verwenden.")
+    }
     DBI::dbExecute(con, "CREATE TABLE IF NOT EXISTS drafts(
       field TEXT PRIMARY KEY, answer TEXT NOT NULL, spoken INTEGER NOT NULL)")
     DBI::dbExecute(con, "CREATE TABLE IF NOT EXISTS attempts(
@@ -35,7 +42,14 @@ bookmark <- function(con, unit, phase) {
 }
 
 fetch_drafts <- function(con, fields) {
-  saved <- DBI::dbGetQuery(con, "SELECT * FROM drafts")
+  if (!nrow(fields)) {
+    fields$answer <- character()
+    fields$spoken <- logical()
+    return(fields)
+  }
+  slots <- paste(rep("?", nrow(fields)), collapse = ",")
+  saved <- DBI::dbGetQuery(con, paste0("SELECT * FROM drafts WHERE field IN (", slots, ")"),
+                           params = as.list(fields$field))
   i <- match(fields$field, saved$field)
   fields$answer <- ifelse(is.na(i), "", saved$answer[i])
   fields$spoken <- !is.na(i) & saved$spoken[i] == 1
@@ -94,7 +108,7 @@ history_rows <- function(con, catalog) {
 #' Study history and practice priorities
 #'
 #' @param progress Path of the learner's private database.
-#' @param db Optional course file for this version.
+#' @param db Optional unmodified 0.1.0 or 0.2.0 course export.
 #' @param course Course identifier.
 #' @param today Date used to determine review priorities.
 #' @return A data frame of attempts, newest first, or one row per unit in the

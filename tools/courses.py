@@ -1,5 +1,6 @@
 """Compile learner databases from immutable public Boulingua trees. Python 3.12, PyYAML."""
 import argparse
+import base64
 import hashlib
 import io
 import json
@@ -14,20 +15,25 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 PINS = json.loads((ROOT / "tools/sources.json").read_text())
+ART = (ROOT / "tools/illustrations.rev").read_text().strip()
+LICENCE = "https://creativecommons.org/licenses/by-sa/4.0/"
 SITE = "https://boulingua.github.io"
 LANG = {"daf": ("de", "Deutsch"), "efl": ("en", "Englisch"), "fle": ("fr", "Französisch")}
 SCHEMA = """
-PRAGMA user_version=1;
+PRAGMA user_version=2;
 PRAGMA foreign_keys=ON;
 CREATE TABLE sources(repo TEXT PRIMARY KEY, rev TEXT, author TEXT, url TEXT, licence TEXT,
   changes TEXT, notices TEXT);
 CREATE TABLE courses(course TEXT PRIMARY KEY, repo TEXT REFERENCES sources, lang TEXT,
   language TEXT, label TEXT);
+CREATE TABLE illustrations(id TEXT PRIMARY KEY, svg TEXT NOT NULL, sha256 TEXT UNIQUE NOT NULL,
+  source TEXT NOT NULL, credit TEXT NOT NULL, licence TEXT NOT NULL);
 CREATE TABLE units(unit TEXT PRIMARY KEY, course TEXT REFERENCES courses, number INTEGER,
   title TEXT, level TEXT, skills TEXT, website TEXT, worksheet TEXT, slides TEXT,
   exam_site TEXT, exam_pdf TEXT, source TEXT, reading TEXT, solutions TEXT, refs TEXT,
+  cartoon TEXT NOT NULL REFERENCES illustrations, cartoon_alt TEXT NOT NULL,
   UNIQUE(course,number));
-CREATE TABLE steps(unit TEXT REFERENCES units, position INTEGER, phase TEXT, body TEXT,
+CREATE TABLE steps(unit TEXT REFERENCES units, position INTEGER, phase TEXT, body TEXT, stimulus TEXT,
   PRIMARY KEY(unit,phase), UNIQUE(unit,position));
 CREATE TABLE fields(unit TEXT, phase TEXT, position INTEGER, field TEXT PRIMARY KEY,
   kind TEXT, prompt TEXT, expected TEXT, FOREIGN KEY(unit,phase) REFERENCES steps);
@@ -145,9 +151,36 @@ def lesson(repo, meta, body, exam):
     return steps, keys[0], clean(refs)
 
 
+def illustrations(folder, db):
+    def read(path):
+        return subprocess.check_output(["git", "-C", folder, "show", f"{ART}:{path}"])
+
+    links = json.loads(read("worksheets.json"))
+    drawings = json.loads(read("plates.json"))
+    titles = {d["id"]: d["title"] for d in drawings}
+    assert len(links) == len({row["source"] for row in links}) == 396
+    assert len(drawings) == len(titles) == 254 and set(titles) == {row["id"] for row in links}
+    for d in drawings:
+        assert re.fullmatch(r"\d{3}", d["id"]) and d["path"] == f'plates/{d["id"]}.svg'
+        data = read(d["path"])
+        assert hashlib.sha256(data).hexdigest() == d["sha256"]
+        svg = data.decode()
+        assert LICENCE in svg and "S. Le Boulanger · Boulingua · CC BY-SA 4.0" in svg
+        url = f'https://github.com/boulingua/illustrations/blob/{ART}/{d["path"]}'
+        db.execute("INSERT INTO illustrations VALUES (?,?,?,?,?,?)",
+                   (d["id"], svg, d["sha256"], url, "S. Le Boulanger · Boulingua", LICENCE))
+    for row in links:
+        repo = row["source"].split("/")[4]
+        assert row["alt"] == titles[row["id"]][LANG[repo][0]]
+    return {row["source"]: row for row in links}
+
+
 def compile_all(folder, target):
+    if not __debug__:
+        raise RuntimeError("Run without -O")
     with sqlite3.connect(":memory:") as db:
         db.executescript(SCHEMA)
+        artwork = illustrations(folder / "illustrations", db)
         for repo, rev in PINS.items():
             texts, files = tree(folder / repo, rev)
             base = f"https://github.com/boulingua/{repo}/blob/{rev}/"
@@ -183,20 +216,36 @@ def compile_all(folder, target):
                 assert exam["page_type"] == "exam" and not exam.get("draft")
                 prefix = f"{SITE}/{repo}/{section}/units/"
                 steps, key, refs = lesson(repo, meta, body, exam_body)
-                db.execute("INSERT INTO units VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+                drawing = artwork.pop(base + path)
+                assert drawing["worksheet"] == pdf(meta["worksheet"])
+                worksheet = "static/" + meta["worksheet"]["file"].split("/", 2)[2]
+                data = subprocess.check_output(["git", "-C", folder / repo, "show", f"{rev}:{worksheet}"])
+                assert hashlib.sha256(data).hexdigest() == drawing["sha256"]
+                db.execute("INSERT INTO units VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
                     unit, course, int(meta["unit_nr"]), re.sub(r"^.*?\d+\s*[—–:-]\s*", "", meta["title"]),
                     meta["curriculum"]["level"], ", ".join(meta["skills_focus"]),
                     prefix + meta.get("slug", leaf) + "/", pdf(meta["worksheet"]), pdf(meta["presentation"]),
                     prefix + exam.get("slug", meta["exam"]["page"].split("/")[-1]) + "/",
-                    pdf(exam.get("assessment")), base + path, steps[1][1], key, refs))
+                    pdf(exam.get("assessment")), base + path, steps[1][1], key, refs,
+                    drawing["id"], drawing["alt"]))
                 for i, (phase, content, fields) in enumerate(steps, 1):
                     assert fields and (content or phase in ("practise", "reflect")), (unit, phase)
-                    db.execute("INSERT INTO steps VALUES (?,?,?,?)", (unit, i, phase, content))
+                    stimulus = ""
+                    if "![" in content:
+                        assert phase == "exam" and repo == "fle"
+                        assert re.findall(r"!\[.*?\]\((.+?)\)", content) == ["stimulus-place.png"]
+                        source = "content/" + meta["exam"]["page"] + "/stimulus-place.png"
+                        figure = subprocess.check_output(
+                            ["git", "-C", folder / repo, "show", f"{rev}:{source}"])
+                        assert figure.startswith(b"\x89PNG\r\n\x1a\n")
+                        stimulus = "data:image/png;base64," + base64.b64encode(figure).decode("ascii")
+                    db.execute("INSERT INTO steps VALUES (?,?,?,?,?)", (unit, i, phase, content, stimulus))
                     for j, (kind, prompt, expected) in enumerate(fields, 1):
                         token = hashlib.sha256("\0".join([unit, phase, str(j), content, prompt,
                                                         expected, key if phase == "practise" else ""]).encode()).hexdigest()[:24]
                         db.execute("INSERT INTO fields VALUES (?,?,?,?,?,?,?)",
                                    (unit, phase, j, token, kind, prompt, expected))
+        assert not artwork
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         counts = db.execute("SELECT course,count(*) FROM units GROUP BY course ORDER BY course").fetchall()
         assert len(counts) == 33 and set(n for _, n in counts) == {12}
@@ -214,6 +263,7 @@ def compile_all(folder, target):
                     for table in ("fields", "steps"):
                         out.execute(f"DELETE FROM {table} WHERE unit IN (SELECT unit FROM units WHERE course<>?)", (name,))
                     out.execute("DELETE FROM units WHERE course<>?", (name,))
+                    out.execute("DELETE FROM illustrations WHERE id NOT IN (SELECT cartoon FROM units)")
                     out.execute("DELETE FROM courses WHERE course<>?", (name,))
                     out.execute("DELETE FROM sources WHERE repo NOT IN (SELECT repo FROM courses)")
                     out.commit()
@@ -231,7 +281,7 @@ def compile_all(folder, target):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("sources", type=Path, help="directory containing daf, efl and fle repositories")
+    parser.add_argument("sources", type=Path, help="directory containing daf, efl, fle and illustrations")
     parser.add_argument("output", type=Path, help="new directory for the downloadable databases")
     args = parser.parse_args()
     compile_all(args.sources, args.output)

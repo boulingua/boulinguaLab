@@ -1,6 +1,6 @@
 Package: boulinguaR
 Title: Practise Languages with Offline Boulingua Courses
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(person("R.", "Heller", email = "58561665+r-heller@users.noreply.github.com",
     role = c("aut", "cre")), person("S.", "Le Boulanger", role = c("ctb", "cph"),
     comment = "Original Boulingua teaching materials"))

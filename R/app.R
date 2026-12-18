@@ -46,13 +46,15 @@ review_jobs <- function(fields, data, language, model, gpu) {
 
 parse_fields <- function(fields, answers, spoken) {
   if (!nrow(fields)) return(fields)
-  if (!setequal(names(answers), fields$field)) stop("Lernansicht wurde ge\u00e4ndert.")
+  if (length(answers) != nrow(fields) || !setequal(names(answers), fields$field)) stop("Lernansicht wurde ge\u00e4ndert.")
   for (i in seq_len(nrow(fields))) {
     id <- fields$field[i]
     value <- answers[[id]]
-    if (!is.character(value) || length(value) != 1L || nchar(value) > 5000L) stop("Eingabe pr\u00fcfen.")
+    limit <- if (fields$kind[i] %in% c("recall", "word")) 500L else 5000L
+    if (!is.character(value) || length(value) != 1L || is.na(value) || nchar(value) > limit ||
+        (fields$kind[i] == "check" && !value %in% c("", "ja"))) stop("Eingabe pr\u00fcfen.")
     fields$answer[i] <- value
-    fields$spoken[i] <- isTRUE(spoken[[id]])
+    fields$spoken[i] <- fields$kind[i] %in% c("note", "answer") && isTRUE(spoken[[id]])
   }
   fields
 }
@@ -164,8 +166,11 @@ app_server <- function(catalog, progress, db = NULL) {
       }
       if (!identical(as.integer(ev$version), version())) return()
       f <- parse_fields(fields(), ev$answers, ev$spoken)
-      if (nrow(f)) save_drafts(con, f)
-      if (act == "save") return(session$sendCustomMessage("saved", TRUE))
+      if (nrow(f)) {
+        save_drafts(con, f)
+        session$sendCustomMessage("saved", list(revision = ev$revision))
+      }
+      if (act == "save") return()
       if (act == "submit") {
         score <- if (ev$rating %in% c("30", "65", "100")) as.numeric(ev$rating) else NA_real_
         submit(con, f, score)
@@ -202,7 +207,8 @@ app_server <- function(catalog, progress, db = NULL) {
             change()
           }))
       } else if (act == "speech") {
-        if (!value %in% f$field || !state$speech || nchar(ev$audio) > 2570000L) stop("Aufnahme pr\u00fcfen.")
+        if (!value %in% f$field[f$kind %in% c("note", "answer")] ||
+            !state$speech || nchar(ev$audio) > 2570000L) stop("Aufnahme pr\u00fcfen.")
         state$wav <- tempfile(fileext = ".wav")
         writeBin(base64enc::base64decode(ev$audio), state$wav)
         return(start("speech", list(wav = state$wav, lang = selection()$lang),
@@ -258,7 +264,8 @@ app_server <- function(catalog, progress, db = NULL) {
 
 #' Launch the local Boulingua study application
 #'
-#' @param db Optional standalone SQLite database from this package release.
+#' @param db Optional unmodified 0.1.0 or 0.2.0 SQLite export. Its checksum
+#'   selects the corresponding illustrated course snapshot in the package.
 #' @param progress Path to a separate private learning record.
 #' @param port Optional local HTTP port.
 #' @param launch.browser Open a web browser when starting the application.

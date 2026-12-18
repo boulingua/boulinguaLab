@@ -17,7 +17,7 @@ learning_advice(
 
 \item{progress}{Path of the learner's private database.}
 
-\item{db}{Optional course file for this version.}
+\item{db}{Optional unmodified 0.1.0 or 0.2.0 course export.}
 
 \item{model}{Local model name or NULL for automatic selection.}
 

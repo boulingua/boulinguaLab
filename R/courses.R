@@ -1,7 +1,7 @@
 asset <- function(...) system.file(..., package = "boulinguaR", mustWork = TRUE)
 
-hashes <- function() {
-  lines <- readLines(asset("extdata", "SHA256SUMS"))
+hashes <- function(manifest = "SHA256SUMS") {
+  lines <- readLines(asset("extdata", manifest))
   stats::setNames(substr(lines, 1, 64), sub("\\.sqlite$", "", substring(lines, 67)))
 }
 
@@ -34,28 +34,40 @@ export_course <- function(file, course = "boulingua") {
 }
 
 catalog_path <- function(db = NULL) {
-  if (is.null(db)) {
-    db <- file.path(tempdir(), paste0("boulingua-", hashes()[[1]], ".sqlite"))
-    if (!file.exists(db)) unpack_course("boulingua", db)
+  # Resolve known editions by hash and open a clean snapshot, never adjacent
+  # journal files. The 0.1.0 exports have identical tasks and field keys.
+  current <- hashes()
+  id <- "boulingua"
+  if (!is.null(db)) {
+    stopifnot(is.character(db), length(db) == 1L, file.exists(db), !dir.exists(db))
+    known <- c(current, hashes("SHA256SUMS-0.1.0"))
+    id <- names(known)[match(digest::digest(file = db, algo = "sha256"), known)]
+    if (is.na(id)) stop("Bitte eine unver\u00e4nderte Kursdatenbank verwenden.")
   }
-  if (!file.exists(db) || !digest::digest(file = db, algo = "sha256") %in% hashes()) {
-    stop("Bitte eine unver\u00e4nderte Kursdatenbank dieser Paketversion verwenden.")
+  path <- file.path(tempdir(), paste0("boulingua-", current[[id]], ".sqlite"))
+  if (!file.exists(path)) unpack_course(id, path)
+  if (digest::digest(file = path, algo = "sha256") != current[[id]] ||
+      any(file.exists(paste0(path, c("-wal", "-shm", "-journal"))))) {
+    stop("Lokale Kurskopie besch\u00e4digt.")
   }
-  db
+  path
 }
 
 read_catalog <- function(db = NULL) {
   con <- DBI::dbConnect(RSQLite::SQLite(), catalog_path(db), flags = RSQLite::SQLITE_RO)
   on.exit(DBI::dbDisconnect(con))
   list(courses = DBI::dbGetQuery(con, "SELECT * FROM courses ORDER BY course"),
-       units = DBI::dbGetQuery(con, "SELECT * FROM units ORDER BY course,number"),
+       units = DBI::dbGetQuery(con, "SELECT u.*, i.svg AS cartoon_svg,
+          i.sha256 AS cartoon_sha256, i.source AS cartoon_source
+          FROM units AS u JOIN illustrations AS i ON u.cartoon=i.id ORDER BY course,number"),
        steps = DBI::dbGetQuery(con, "SELECT * FROM steps ORDER BY unit,position"),
        fields = DBI::dbGetQuery(con, "SELECT * FROM fields ORDER BY unit,phase,position"))
 }
 
 #' Inspect lessons and digital worksheet fields
 #'
-#' @param db Optional path to an unmodified course database for this version.
+#' @param db Optional unmodified 0.1.0 or 0.2.0 export. Its checksum selects
+#'   the corresponding illustrated course snapshot in the package.
 #' @param course Course identifier.
 #' @param number Unit number, from 1 to 12.
 #' @return A course data frame or a list of unit metadata, steps and form fields.

@@ -47,9 +47,20 @@ progress::-webkit-progress-value{background:var(--sea)}
 .num{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .downloads{display:grid;gap:4px;margin:15px 0;border-top:1px solid var(--line);padding-top:15px}
 .downloads a{font-weight:700;text-decoration:none}
-.mast{justify-content:space-between;gap:10px}
-.drawing{width:23%;min-width:148px;max-width:220px}
-.drawing svg{display:block;width:100%}
+.mast{justify-content:space-between;gap:18px;overflow-wrap:anywhere}
+.mast>div:first-child{min-width:0}
+.drawing{position:relative;flex:0 0 clamp(248px,35%,348px);padding:0;cursor:zoom-in;
+  overflow:hidden;border-radius:12px}
+.drawing:hover{border-color:var(--blue)}
+.drawing img,.stimulus,#art img{width:100%;display:block}
+.zoom{position:absolute;top:6px;right:6px;line-height:24px;width:24px;border-radius:50%;
+  background:var(--tint);color:var(--blue);font-size:20px}
+#art{padding:clamp(12px,3vw,26px);border:0;border-radius:16px;color:var(--ink);
+  width:min(94vw,980px);max-width:94vw;max-height:92vh}
+#art::backdrop{background:rgba(15,35,57,.64)}
+#art img{max-height:65vh;object-fit:contain;margin:12px 0}
+#art .links{justify-content:center}
+.stimulus{margin-block:14px}
 .kicker{font-size:18px;color:var(--blue);font-weight:700}
 .links,.actions,.field-tools{flex-wrap:wrap;gap:8px 18px;font-size:16px}
 .links a{color:var(--mute)}
@@ -115,11 +126,15 @@ footer{padding-block:26px}
   .top nav button{font-size:16px;padding:7px 10px}
   .brand{font-size:23px}.brand img{width:29px;height:29px}
   .phases{margin-top:10px}.links{gap:4px 12px}
-  .drawing{min-width:108px}
   .rowplan{display:block}.rowplan span{display:block}
 }
+@media(max-width:620px),(min-width:801px) and (max-width:930px){
+  .mast{flex-direction:column;align-items:stretch;gap:12px}
+  .drawing{align-self:center;flex:auto;width:min(100%,290px)}
+}
 @media(max-width:530px){
-  .drawing{display:none}.sheet{padding:17px}
+  .sheet{padding:17px}
+  .top nav{flex-wrap:wrap}
   .workspace,.top{padding-inline:13px}
   .short{grid-template-columns:1fr;gap:4px}
   .top nav button{padding-inline:8px}

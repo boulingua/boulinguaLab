@@ -8,7 +8,11 @@ Die App läuft für eine Person auf dem eigenen Rechner. R und Shiny teilen eine
 Jeder Kurs behält die Reihenfolge der Boulingua-Einheiten. Die App verbindet die
 fünf Lernphasen mit den Aufgaben der Lernblätter, den zugehörigen Texten und
 optionalen Prüfungsübungen. Die digitale Fassung darf Aufgaben gruppieren.
-Publizierte PDFs bleiben auf den Kurswebsites.
+Publizierte PDFs bleiben auf den Kurswebsites. Jede Einheit verweist in SQLite
+auf eine Zeichnung mit sichtbarer Lizenz. Die App bettet sie lokal als Bild ein.
+Die vergrößerte Ansicht und der SVG-Download verwenden die gleichen Bytes.
+Die Zuordnung basiert auf dem vollständigen Quellpfad und der Prüfsumme des
+verlinkten Lernblatts. Gleichlautende Titel sind kein Zuordnungsschlüssel.
 
 Ein Compiler liest festgeschriebene öffentliche Git-Versionen. Er behandelt
 die drei Quellformate getrennt, prüft die Vollständigkeit und baut SQLite.

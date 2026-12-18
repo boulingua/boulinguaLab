@@ -1,16 +1,17 @@
 (() => {
   const one = s => document.querySelector(s);
   let timer, popup, recorder, micButton, recordingTimer, nav = false;
+  let revision = 0, pending = false;
   function notice(text) {
     clearTimeout(popup);
     one("#notice").textContent = text;
     popup = setTimeout(() => { one("#notice").textContent = ""; }, 6000);
   }
   function send(action, value = "", extra = {}) {
-    clearTimeout(timer);
     const screen = one("#screen");
     if (!screen) return;
     if (recorder && action !== "save") return notice("Bitte zuerst die Aufnahme stoppen.");
+    clearTimeout(timer);
     const answers = {}, spoken = {};
     document.querySelectorAll("[data-field]").forEach(el => {
       answers[el.dataset.field] = el.type === "checkbox" ? (el.checked ? "ja" : "") : el.value;
@@ -19,10 +20,12 @@
     if (action === "pull" && !confirm(value + " jetzt über Ollama aus dem Internet laden? Der Download kann mehrere GB groß sein.")) return;
     nav = ["unit", "phase", "priority", "course", "language", "view"].includes(action);
     if (nav) notice("");
-    Shiny.setInputValue("event", {action, value, answers, spoken, version: screen.dataset.version,
+    Shiny.setInputValue("event", {action, value, answers, spoken, revision, version: screen.dataset.version,
       rating: one("#rating")?.value || "", ...extra}, {priority: "event"});
   }
   function edit(el) {
+    revision++;
+    pending = true;
     const result = el.closest(".field")?.querySelector(".result");
     if (result) result.hidden = true;
     clearTimeout(timer);
@@ -94,12 +97,19 @@
       notice("Mikrofon nicht verfügbar. Bitte Browserfreigabe prüfen.");
     }
   }
+  window.addEventListener("beforeunload", e => {
+    if (!pending) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
   document.addEventListener("input", e => {
     if (e.target.matches("[data-field]")) edit(e.target);
   });
   document.addEventListener("click", e => {
     const btn = e.target.closest("button");
     if (!btn) return;
+    if (btn.id === "expand-art") return one("#art").showModal();
+    if (btn.id === "close-art") return one("#art").close();
     if (btn.dataset.action) send(btn.dataset.action, btn.dataset.value);
     else if (btn.dataset.mic) microphone(btn);
   });
@@ -109,6 +119,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.lang = "de";
     Shiny.addCustomMessageHandler("saved", message => {
+      if (message.revision !== revision) return;
+      pending = false;
       if (one("#saved")) one("#saved").textContent = "Lokal gespeichert";
     });
     Shiny.addCustomMessageHandler("status", ({text, busy}) => {
