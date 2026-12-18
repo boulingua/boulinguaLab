@@ -11,7 +11,8 @@ review_answer(
   reference = "",
   model = NULL,
   spoken = FALSE,
-  allow_gpu = FALSE
+  allow_gpu = FALSE,
+  feedback_language = "en"
 )
 }
 \arguments{
@@ -29,6 +30,9 @@ review_answer(
 
 \item{allow_gpu}{Consider a GPU when there is enough reported free video memory.
 With the default FALSE, inference requests use CPU only.}
+
+\item{feedback_language}{Language for explanations, "de", "en" or "fr".
+Correction examples stay in the target language.}
 }
 \value{
 List with correction, feedback, next_step, score and model.

@@ -1,0 +1,160 @@
+id|de|en|fr
+interface|Oberfläche|Interface|Interface
+codeDe|Deutsch|German|Allemand
+codeEn|Englisch|English|Anglais
+codeFr|Französisch|French|Français
+main|Hauptmenü|Main menu|Menu principal
+learn|Lernen|Learn|Apprendre
+plan|Lernplan|Study plan|Programme
+settings|Lokale Modelle|Local models|Modèles locaux
+saved|Lokal gespeichert|Saved locally|Enregistré ici
+saving|Speichert …|Saving…|Enregistrement…
+cancel|Abbrechen|Cancel|Annuler
+courseLang|Kurssprache|Course language|Langue étudiée
+course|Kurs|Course|Cours
+grade|Klasse|Year|Classe
+unit|Einheit|Unit|Unité
+units|Einheiten|Units|Unités
+of|von|of|sur
+completed|Abgeschlossene Einheiten|Completed units|Unités terminées
+download|Kurs als SQLite laden ↓|Download course (SQLite) ↓|Télécharger ce cours (SQLite) ↓
+all|Alle Kurse laden ↓|Download all courses ↓|Tous les cours ↓
+activate|Einstieg|Warm-up|Découverte
+input|Lesen|Read|Lire
+words|Wortschatz|Vocabulary|Lexique
+practise|Üben|Practise|Exercices
+apply|Anwenden|Apply|Production
+reflect|Rückblick|Reflect|Bilan
+exam|Prüfungsübung|Mock exam|Examen blanc
+recall|Worttest|Word quiz|Quiz lexical
+zoom|Bild vergrößern|Enlarge picture|Agrandir l’image
+expand|Vergrößern|Enlarge|Agrandir
+close|Schließen|Close|Fermer
+svg|SVG speichern|Save SVG|Enregistrer le SVG
+motif|Motiv|Picture|Image
+picture|Zeichnung|Illustration|Illustration
+write|Hier schreiben …|Write here…|Écris ici…
+answer|Antwort|Answer|Réponse
+speak|Antwort sprechen|Record answer|Enregistrer la réponse
+reviewOne|Einzeln korrigieren|Review this answer|Corriger cette réponse
+transcript|Transkript vor der Abgabe prüfen.|Check the transcript before submitting.|Vérifie la transcription avant de valider.
+self|Selbsteinschätzung|Self-assessment|Autoévaluation
+submitted|Abgegeben ✓|Submitted ✓|Réponse envoyée ✓
+worksheet|Lernblatt PDF|Worksheet PDF|Fiche PDF
+slides|Folien PDF|Slides PDF|Diaporama PDF
+coursePage|Kursseite|Course website|Page du cours
+phases|Lernphasen|Activities|Activités
+finished|Einheit abgeschlossen ✓|Unit complete ✓|Unité terminée ✓
+core|Kernaufgaben abgegeben|core tasks submitted|activités obligatoires rendues
+optional|Freiwillige Übung. Für Hör- und Partneraufgaben kann eine zweite Person nötig sein.|Optional practice. You may need a partner for listening or speaking tasks.|Exercice facultatif. Certaines activités d’écoute ou de conversation se font à deux.
+original|Aufgaben im Original|Original tasks|Énoncés d’origine
+examPdf|Übungsblatt PDF|Practice PDF|Exercices PDF
+lookup|Lesetext und Beispiele nachschlagen|Look up the text and examples|Revoir le texte et les exemples
+parts|Schreibe die Teilantworten pro Aufgabe in ein Feld. Nummeriere sie wie auf dem Lernblatt.|Use one field per task. Number each part as on the worksheet.|Utilise un champ par exercice. Numérote les réponses comme sur la fiche.
+solutions|Lösungshinweise zum Vergleichen|Compare with the answer guide|Comparer avec le corrigé
+confidence|Wie sicher bist du?|How confident are you?|Comment as-tu répondu ?
+noRating|Ohne Einschätzung|Skip rating|Sans évaluation
+unsure|Noch unsicher|Still unsure|Avec hésitation
+helped|Mit Hilfe|With help|Avec de l’aide
+alone|Selbstständig|On my own|Sans aide
+check|Wörter prüfen|Check words|Vérifier les mots
+submit|Antworten abgeben|Submit answers|Valider les réponses
+save|Eintrag speichern|Save entry|Enregistrer
+reviewAll|Ausgefüllte Felder korrigieren|Review all answers|Corriger toutes les réponses
+forward|Weiter zu|Next|Suite
+toPlan|Zum Lernplan →|Go to study plan →|Voir le programme →
+nextUnit|Nächste Einheit →|Next unit →|Unité suivante →
+finishHelp|Für den Abschluss alle Aufgaben unter „Üben“ und „Anwenden“ abgeben.|To finish the unit, submit every task under Practise and Apply.|Pour terminer l’unité, rends toutes les activités des rubriques Exercices et Production.
+drafts|Entwürfe bleiben auf diesem Gerät. Du kannst Namen und Orte erfinden.|Drafts stay on this device. You can make up names and places.|Les brouillons restent sur cet appareil. Tu peux inventer les noms et les lieux.
+setup|Spracherkennung und Korrektur einrichten|Set up speech and feedback|Configurer la dictée et la correction
+sources|Quellen und Lizenz|Sources and licence|Sources et licence
+adapted|Für digitale Formulare bearbeitet|Adapted for interactive worksheets|Adaptation en fiches interactives
+source|Quellfassung|Source text|Texte d’origine
+yourPlan|Dein Lernplan|Your study plan|Ton programme
+done|Kurs abgeschlossen! Alle Kernaufgaben sind abgegeben.|Course complete! You’ve submitted all core tasks.|Cours terminé ! Toutes les activités obligatoires sont rendues.
+summary|%d von %d Einheiten abgeschlossen · %d gespeicherte Antworten|Units completed %d of %d · Saved answers %d|Unités terminées %d sur %d · Réponses enregistrées %d
+now|Jetzt üben|Practise now|Commencer
+sessions|Drei Übungstermine|Three study sessions|Trois séances de travail
+suggested|Vorschlag von|Suggested by|Proposition de
+schedule|Drei Termine mit Mistral planen|Plan three sessions with Mistral|Planifier trois séances avec Mistral
+setupPlan|Mistral für Lerntipps einrichten|Set up Mistral for study tips|Configurer Mistral pour obtenir des conseils
+order|Reihenfolge und Wiederholung|Order and revision|Ordre et révisions
+planHelp|Fällige Wiederholungen und begonnene Einheiten kommen zuerst. Der Übungswert mittelt die letzten Einschätzungen je Feld und dann je Phase. Je nach schwächster Phase folgt die Wiederholung nach einem, drei oder sieben Tagen. Die Werte sind keine Prüfungsnoten.|Reviews due today and units in progress come first. The latest scores for each field are averaged within each activity, then across activities. Your weakest activity sets the review interval to one, three or seven days. These are practice scores, not exam grades.|Les révisions à faire et les unités commencées passent en premier. La moyenne des dernières évaluations de chaque champ est calculée par activité, puis pour toute l’unité. L’activité la moins réussie fixe le délai de révision à un, trois ou sept jours. Ces scores servent à te guider.
+sent|abgegeben|submitted|rendus
+recent|Letzte Antworten|Recent answers|Dernières réponses
+empty|Hier erscheinen deine Abgaben und Rückmeldungen.|Your answers and feedback will appear here.|Tes réponses et les commentaires apparaîtront ici.
+spoken|gesprochen|spoken|à l’oral
+startUnit|Mit dem Einstieg beginnen|Start with the warm-up|Commencer par la découverte
+planReview|Wiederholung einplanen|Schedule a review|Prévoir une révision
+assess|Lernziele einschätzen|Review your goals|Faire le bilan
+openTasks|Offene Aufgaben bearbeiten|Finish remaining tasks|Finir les activités
+due|Heute wiederholen|Review today|Réviser aujourd’hui
+selfSource|Selbst|Self|Autoévaluation
+entry|Abgabe|Submission|Réponse
+right|Richtig|Correct|Correct
+expected|Gesucht war|Expected answer|Réponse attendue
+idea|Deine Ideen zum Einstieg|Your first ideas|Tes premières idées
+notes|Was möchtest du dir merken?|What would you like to remember?|Que veux-tu retenir ?
+contribution|Dein Beitrag|Your response|Ta production
+reflection|Dein Merksatz|One thing to remember|Une phrase à retenir
+examNotes|Deine Antworten mit Aufgabennummern|Your answers with task numbers|Tes réponses avec les numéros des exercices
+wordHelp|Notiere die Bedeutung oder schreibe einen Beispielsatz.|Write the meaning or an example sentence.|Note le sens du mot ou écris une phrase d’exemple.
+quizHelp|Schreibe die Begriffe vom Lernblatt in der ursprünglichen Reihenfolge. Die Anfangsbuchstaben helfen dir.|Enter the words in worksheet order. Use the first letters as clues.|Écris les mots dans l’ordre de la fiche. Aide-toi des premières lettres.
+listenHelp|Höraufgabe mit Vorlesepartner. Die Vorlage ist auf der Kursseite verlinkt.|Listening task with a partner. The reading script is linked on the course website.|Exercice d’écoute à deux. Le texte à lire est accessible depuis la page du cours.
+privacy|Die Kurse funktionieren auch ohne Zusatzdienste. Die App speichert Antworten und Rückmeldungen in einer eigenen SQLite-Datei für dieses Benutzerkonto.|Courses work without extra services. The app stores answers and feedback in a separate SQLite file for this user account.|Les cours fonctionnent sans service supplémentaire. L’application conserve les réponses et les commentaires dans un fichier SQLite distinct pour ce compte.
+system|System|System|Système
+hardware|%d CPU-Kerne · %.1f GiB RAM verfügbar · %.1f GiB freier erkannter GPU-Speicher|%d CPU cores · %.1f GiB available RAM · %.1f GiB free GPU memory detected|%d cœurs CPU · %.1f Gio de RAM disponible · %.1f Gio de mémoire GPU libre détectée
+threads|Maximal %d Threads. Die GPU-Schätzung nutzt nvidia-smi. Bei unbekannter oder knapper Kapazität bleibt die CPU-Option oder das manuelle Üben.|Up to %d threads. The app uses nvidia-smi to estimate free GPU memory. If capacity is low or unknown, use the CPU when available or practise without models.|Jusqu’à %d fils de calcul. L’estimation de la mémoire GPU utilise nvidia-smi. Si la mémoire est faible ou inconnue, utilise le CPU si possible ou travaille sans modèle.
+cpu|Nur CPU verwenden|Use CPU only|Utiliser le CPU uniquement
+gpu|GPU bei ausreichendem Speicher zulassen|Allow GPU when memory permits|Autoriser le GPU si la mémoire suffit
+refresh|Neu prüfen|Check again|Vérifier à nouveau
+mistral|Korrektur mit Mistral|Feedback with Mistral|Correction avec Mistral
+online|Ollama erreichbar|Ollama online|Ollama accessible
+offline|Ollama nicht erreichbar|Ollama unavailable|Ollama inaccessible
+client|ollamar vorhanden|ollamar installed|ollamar installé
+missing|ollamar fehlt|ollamar missing|ollamar absent
+install|Ollama installieren|Install Ollama|Installer Ollama
+start|und den lokalen Dienst starten. Port|and start the local service on port|et lancer le service local sur le port
+restart|In R ausführen und die App neu starten.|Run this in R and restart the app.|Exécute cette commande dans R et relance l’application.
+recommend|Empfehlung für dieses Gerät|Recommended for this device|Modèle recommandé
+low|Aktuell zu wenig freie Ressourcen.|Insufficient resources right now.|Ressources insuffisantes pour le moment.
+model|Modell für diese Sitzung|Model for this session|Modèle pour cette session
+off|Aus|Off|Désactivé
+pull|laden · ca.|download · about|télécharger · environ
+pullHelp|Der Download benötigt Internet und freien Platz im Ollama-Modellordner. Korrekturen laufen über den lokalen Dienst und können fehlerhaft sein. Nur nach einem Klick erhält das Modell Aufgabe, Kontext und Antwort.|Downloads require internet access and free space in the Ollama model folder. Local feedback can contain mistakes. The model receives the task, context and answer only when you request feedback.|Le téléchargement nécessite Internet et de l’espace dans le dossier des modèles Ollama. Les corrections locales peuvent contenir des erreurs. Le modèle reçoit l’exercice, le contexte et la réponse uniquement à ta demande.
+speech|Gesprochene Antworten|Spoken answers|Réponses orales
+ready|whisper-cli ist bereit. Mit „Antwort sprechen“ aufnehmen, stoppen und das Transkript vor der Korrektur prüfen.|whisper-cli is ready. Select Record answer, stop recording and check the transcript before requesting feedback.|whisper-cli est prêt. Choisis Enregistrer la réponse, arrête l’enregistrement et vérifie la transcription avant la correction.
+requires|Benötigt|Requires|Nécessite
+speechHelp|mit whisper-cli im Suchpfad, ein mehrsprachiges Modell und ausreichend freien RAM. Vor dem App-Start in R setzen|with whisper-cli on your path, a multilingual model and enough RAM. Before opening the app, run this in R|avec whisper-cli dans le chemin de recherche, un modèle multilingue et assez de mémoire. Avant de lancer l’application, exécute dans R
+recordHelp|Bis zu 60 Sekunden je Aufnahme. Das Mikrofon wird erst per Klick aktiv. Die Tondatei wird nach der lokalen Transkription gelöscht. Bewertet wird der Text, nicht die Aussprache.|Record up to 60 seconds. The microphone starts only when you click. Audio is deleted after local transcription. Feedback covers the text only. It cannot assess pronunciation.|Chaque enregistrement dure 60 secondes au maximum. Le micro démarre à ta demande. Le fichier audio est supprimé après la transcription locale. La correction porte sur le texte et ne mesure pas la prononciation.
+back|Zurück zum Kurs|Back to course|Retour au cours
+stopFirst|Bitte zuerst die Aufnahme stoppen.|Stop recording first.|Arrête d’abord l’enregistrement.
+confirm|Dieses Modell über Ollama herunterladen? Der Download kann mehrere GB groß sein.|Download this model using Ollama? This may require several GB.|Télécharger ce modèle avec Ollama ? Le fichier peut peser plusieurs Go.
+unsupported|Dieser Browser unterstützt keine lokale Mikrofonaufnahme.|This browser cannot record audio locally.|Ce navigateur ne permet pas l’enregistrement local.
+tryAgain|Keine verwertbare Aufnahme. Bitte erneut sprechen.|No usable recording. Please try again.|Enregistrement inutilisable. Réessaie.
+stop|Aufnahme stoppen|Stop recording|Arrêter l’enregistrement
+mic|Mikrofon nicht verfügbar. Bitte Browserfreigabe prüfen.|Microphone unavailable. Check your browser permissions.|Micro indisponible. Vérifie les autorisations du navigateur.
+tooLong|Das Transkript passt nicht mehr ins Antwortfeld.|The transcript is too long for this field.|La transcription est trop longue pour ce champ.
+failure|Vorgang fehlgeschlagen. Dienst, Modell und Ressourcen prüfen.|Operation failed. Check the service, model and available resources.|Échec de l’opération. Vérifie le service, le modèle et les ressources disponibles.
+changed|Lernansicht wurde geändert.|The current worksheet has changed.|La fiche active a changé.
+invalid|Eingabe prüfen.|Check your input.|Vérifie la saisie.
+stopped|Lokaler Dienst beendet.|The local service stopped.|Le service local s’est arrêté.
+unsaved|Ergebnis konnte nicht gespeichert werden.|Could not save the result.|Impossible d’enregistrer le résultat.
+cancelled|Abgebrochen. Bereits übertragene Modelldaten können in Ollama verbleiben.|Cancelled. Ollama may retain parts of the model already downloaded.|Opération annulée. Ollama peut conserver les données du modèle déjà téléchargées.
+stored|Gespeichert. Du kannst deine Antworten weiter bearbeiten.|Saved. You can keep editing your answers.|Réponses enregistrées. Tu peux encore les modifier.
+planning|Mistral plant drei Übungstermine …|Mistral is planning three study sessions…|Mistral prépare trois séances de travail…
+planned|Empfehlung gespeichert.|Study tips saved.|Conseils enregistrés.
+choose|Bitte ein Modell auswählen.|Choose a model first.|Choisis d’abord un modèle.
+enter|Bitte zuerst eine Antwort eingeben.|Enter an answer first.|Saisis d’abord une réponse.
+completeQuiz|Fülle für den Worttest alle Felder aus.|Fill in every field to take the word quiz.|Remplis tous les champs du quiz.
+reviewing|Mistral prüft deine Antworten lokal …|Mistral is reviewing your answers locally…|Mistral corrige tes réponses en local…
+nextStep|Nächste Übung|Next exercise|Exercice suivant
+reviewed|Lokale Rückmeldung gespeichert. Bitte prüfe die Vorschläge.|Local feedback saved. Check the suggestions carefully.|Commentaires enregistrés. Vérifie les suggestions.
+badAudio|Aufnahme prüfen.|Check your recording.|Vérifie l’enregistrement.
+transcribing|Aufnahme wird lokal in Text umgewandelt …|Transcribing the recording locally…|Transcription locale en cours…
+transcribed|Transkript prüfen und bei Bedarf anpassen.|Check the transcript and edit as needed.|Vérifie et modifie la transcription si nécessaire.
+badModel|Modell prüfen.|Check your model.|Vérifie le modèle.
+loading|Ollama lädt das Modell …|Ollama is downloading the model…|Ollama télécharge le modèle…
+installed|Modell installiert.|Model installed.|Modèle installé.
+badCourse|Kursauswahl prüfen.|Check the selected course.|Vérifie le cours choisi.
+goal|Ziel|Goal|Objectif

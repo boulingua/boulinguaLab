@@ -13,7 +13,8 @@ for (course in catalog$courses$course) {
     for (phase in one$steps$phase) {
       f <- one$fields[one$fields$phase == phase, ]
       empty <- fetch_drafts(con, f)
-      html <- as.character(unit_view(one, phase, empty, data.frame(), plan, language, FALSE, FALSE))
+      html <- as.character(unit_view(one, phase, empty, data.frame(), plan, language, FALSE, FALSE,
+                                     messages(interfaces[1 + checked %% 3])))
       stopifnot(grepl(paste0('data-cartoon="', one$info$cartoon, '"'), html, fixed = TRUE),
                 grepl(svg_uri(one$info$cartoon_svg), html, fixed = TRUE),
                 grepl('class="stimulus"', html, fixed = TRUE) ==

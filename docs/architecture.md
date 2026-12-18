@@ -1,46 +1,27 @@
-# Architektur und Prüfplan
+# How Boulingua Lab works
 
-Stand 18. Dezember 2026
+## Teaching data
 
-## Kurs und Lernstand
+The compiler reads the pinned course revisions and their material links. Each unit refers to one credited SVG. A separate French assessment also carries its own visual prompt. In the packaged archive, the full SQLite catalogue comes first, followed by one database per course. `SIZES` records byte counts in the order of `SHA256SUMS`. Sharing the XZ dictionary keeps the archive small.
 
-Die App läuft für eine Person auf dem eigenen Rechner. R und Shiny teilen eine API.
-Jeder Kurs behält die Reihenfolge der Boulingua-Einheiten. Die App verbindet die
-fünf Lernphasen mit den Aufgaben der Lernblätter, den zugehörigen Texten und
-optionalen Prüfungsübungen. Die digitale Fassung darf Aufgaben gruppieren.
-Publizierte PDFs bleiben auf den Kurswebsites. Jede Einheit verweist in SQLite
-auf eine Zeichnung mit sichtbarer Lizenz. Die App bettet sie lokal als Bild ein.
-Die vergrößerte Ansicht und der SVG-Download verwenden die gleichen Bytes.
-Die Zuordnung basiert auf dem vollständigen Quellpfad und der Prüfsumme des
-verlinkten Lernblatts. Gleichlautende Titel sind kein Zuordnungsschlüssel.
+On first use the package decompresses the archive in memory. It verifies the requested database before writing it and opens the course copy read-only. Exports never contain learner tables. A selected external file supplies a verified course identity. The app reads the current packaged edition for that identity. It leaves external SQLite files and their journals untouched.
 
-Ein Compiler liest festgeschriebene öffentliche Git-Versionen. Er behandelt
-die drei Quellformate getrennt, prüft die Vollständigkeit und baut SQLite.
-Dies kostet Platz gegenüber einer Live-Abfrage, ermöglicht aber reproduzierbare
-Offline-Einheiten und weitergebbare Kurse. Zum Aktualisieren wird der Bestand
-neu gebaut und geprüft. Eigene Entwürfe der Quellprojekte bleiben unberührt.
+## Learning record
 
-Eine separate SQLite-Datei hält Versuche, Entwürfe und Lernposition lokal.
-Kurs, Einheit und Aufgabe haben stabile IDs. Änderungen am Aufgabentext
-erzeugen eine neue Aufgabenfassung. Ein Download enthält keine Lerndaten.
-Das Programm ist für einen lokalen Arbeitsplatz ausgelegt. Mehrpersonenbetrieb
-auf einem geteilten Server würde Anmeldung und getrennte Datenspeicher erfordern.
+Each learner needs a separate local progress database. Its four tables hold drafts, attempts, saved recommendations and bookmarks. The interface preference uses its own bookmark slot. A previous installation's default learning record is recognised if the new path is empty. The app leaves the file in place.
 
-## Rückmeldung
+Field identifiers incorporate the unit, phase, position, instructions, task, expected word and, where applicable, the answer guide. A change to a task creates a new identifier. Attempts from unrelated courses stay in the file but are excluded from the current view.
 
-Ohne Modelle bleiben alle Lernphasen, Lösungshinweise, Selbsteinschätzung,
-Verlauf und Planung verfügbar. Die lokale Modelloption prüft den verfügbaren
-Speicher und die Rechenkapazität vor dem Einsatz. Aufnahmen werden lokal in
-Text umgewandelt. Lernende prüfen das Transkript vor der Korrektur.
-Bewertet wird der sprachliche Inhalt. Aussprache und offizielle Prüfungsnoten
-liegen außerhalb dieser Aussage. Hinweise und Selbsteinschätzungen bleiben
-als unterschiedliche Quellen erkennbar.
+The browser sends the current field values with each navigation event. A version check rejects stale events. Switching the interface saves the draft and keeps the selected activity. Submitting records a new attempt. A later edit leaves earlier submissions in the history.
 
-## Prüfplan
+## Practice order
 
-- Jede Einheit mit den fünf Phasen, Aufgaben, Materialien und Quellen abgleichen.
-- Digitale Formulare stichprobenartig mit den Lernblättern vergleichen.
-- Eingaben, Speichern, Wiederaufnahme, Kurswechsel, Export und Abschluss prüfen.
-- Ressourcenmangel, ungültige Antworten und fehlende Dienste simulieren.
-- Mikrofonpfad, Transkription und lokale Rückmeldung mit Beispieldaten prüfen.
-- Installation in einer frischen Bibliothek, Paketprüfung und Browserlauf.
+Every submitted Practise and Apply field contributes to completion. The most recent scored attempt for each field contributes to the score. Scores are averaged within each activity before the activities are averaged. A long word quiz therefore has the same weight as a shorter scored activity.
+
+The lowest activity average determines the next review. Below 60 points the delay is one day, from 60 through 84 it is three days, and from 85 it is seven days. The plan presents due reviews first, then unfinished units, new units and completed work. Self-ratings, word quizzes and model responses have different limitations. None constitutes a formal grade.
+
+## Optional services
+
+Shiny listens on the loopback interface. Local feedback, transcription and model downloads use separate R processes. They receive the current task data or a course summary. The session owns the progress connection and records completed results. Closing the session stops its outstanding worker. Advice is cached by course, interface language, day and latest attempt.
+
+See [local setup](local.md) for microphone access, resource thresholds and data retention.

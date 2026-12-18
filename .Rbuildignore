@@ -5,3 +5,6 @@
 ^README\.md$
 ^NOTICE\.md$
 ^LICENSE\.md$
+^site$
+^_pkgdown\.yml$
+^pkgdown$

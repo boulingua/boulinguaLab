@@ -1,7 +1,11 @@
 #' Location of the private progress database
 #' @return A file name in the current user's data directory.
 #' @export
-progress_path <- function() file.path(tools::R_user_dir("boulinguaR", "data"), "learning.sqlite")
+progress_path <- function() {
+  path <- file.path(tools::R_user_dir("boulinguaLab", "data"), "learning.sqlite")
+  legacy <- file.path(tools::R_user_dir("boulinguaR", "data"), "learning.sqlite")
+  if (!file.exists(path) && file.exists(legacy)) legacy else path
+}
 
 open_record <- function(path) {
   if (!dir.exists(dirname(path))) dir.create(dirname(path), recursive = TRUE, mode = "0700")
@@ -17,7 +21,7 @@ open_record <- function(path) {
                    bookmark = c("slot", "unit", "phase"))
     if (length(tables) && (!setequal(tables, names(schema)) ||
         !all(vapply(tables, function(t) identical(DBI::dbListFields(con, t), schema[[t]]), logical(1))))) {
-      stop("Bitte eine eigene Lerndatei verwenden.")
+      stop("Choose a separate progress file.")
     }
     DBI::dbExecute(con, "CREATE TABLE IF NOT EXISTS drafts(
       field TEXT PRIMARY KEY, answer TEXT NOT NULL, spoken INTEGER NOT NULL)")
@@ -108,8 +112,10 @@ history_rows <- function(con, catalog) {
 #' Study history and practice priorities
 #'
 #' @param progress Path of the learner's private database.
-#' @param db Optional unmodified 0.1.0 or 0.2.0 course export.
+#' @param db Optional unmodified 0.1.0, 0.2.0 or 0.3.0 course export.
 #' @param course Course identifier.
+#' @param interface Language of built-in action labels and feedback in the
+#'   returned data. Stored answers and model suggestions keep their language.
 #' @param today Date used to determine review priorities.
 #' @return A data frame of attempts, newest first, or one row per unit in the
 #'   selected course ordered by review priority. Scores are practice indicators.
@@ -118,26 +124,35 @@ history_rows <- function(con, catalog) {
 #' head(study_plan("daf-a1", p))
 #' unlink(p)
 #' @export
-practice_history <- function(progress = progress_path(), db = NULL) {
+practice_history <- function(progress = progress_path(), db = NULL, interface = "en") {
+  ui <- messages(interface)
   catalog <- read_catalog(db)
   con <- open_record(progress)
   on.exit(DBI::dbDisconnect(con))
-  history_rows(con, catalog)
+  h <- history_rows(con, catalog)
+  quiz <- which(h$source == "Worttest")
+  for (i in quiz) h$feedback[i] <- feedback_text(h[i, ], ui)
+  h$source <- built_in(h$source, ui)
+  h
 }
 
 #' @rdname practice_history
 #' @export
-study_plan <- function(course, progress = progress_path(), db = NULL, today = Sys.Date()) {
+study_plan <- function(course, progress = progress_path(), db = NULL, today = Sys.Date(),
+                       interface = "en") {
+  ui <- messages(interface)
   catalog <- read_catalog(db)
   con <- open_record(progress)
   on.exit(DBI::dbDisconnect(con))
-  plan_rows(catalog, history_rows(con, catalog), course, today)
+  p <- plan_rows(catalog, history_rows(con, catalog), course, today)
+  p$action <- built_in(p$action, ui)
+  p
 }
 
 plan_rows <- function(catalog, history, course, today = Sys.Date()) {
   u <- catalog$units
   u <- u[u$course == course, c("unit", "number", "title", "skills")]
-  if (!nrow(u)) stop("Unbekannter Kurs.")
+  if (!nrow(u)) stop("Unknown course.")
   u$completed <- FALSE
   u$done <- u$total <- 0L
   u$score <- NA_real_

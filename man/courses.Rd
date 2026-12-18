@@ -10,7 +10,7 @@ courses(db = NULL)
 lesson(course, number, db = NULL)
 }
 \arguments{
-\item{db}{Optional unmodified 0.1.0 or 0.2.0 export. Its checksum selects
+\item{db}{Optional unmodified 0.1.0, 0.2.0 or 0.3.0 export. Its checksum selects
 the corresponding illustrated course snapshot in the package.}
 
 \item{course}{Course identifier.}

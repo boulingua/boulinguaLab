@@ -1,17 +1,32 @@
-asset <- function(...) system.file(..., package = "boulinguaR", mustWork = TRUE)
+asset <- function(...) system.file(..., package = "boulinguaLab", mustWork = TRUE)
 
 hashes <- function(manifest = "SHA256SUMS") {
   lines <- readLines(asset("extdata", manifest))
   stats::setNames(substr(lines, 1, 64), sub("\\.sqlite$", "", substring(lines, 67)))
 }
 
+# The archive follows manifest order. Read it once per R process.
+course_bytes <- local({
+  cache <- NULL
+  function(id) {
+    if (is.null(cache)) {
+      sizes <- as.integer(readLines(asset("extdata", "SIZES")))
+      stopifnot(length(sizes) == length(hashes()), all(sizes > 0), sum(sizes) < 128 * 1024^2)
+      input <- xzfile(asset("extdata", "catalog.xz"), "rb")
+      on.exit(close(input))
+      data <- lapply(sizes, function(n) readBin(input, "raw", n))
+      stopifnot(identical(lengths(data), sizes), !length(readBin(input, "raw", 1)))
+      cache <<- stats::setNames(data, names(hashes()))
+    }
+    cache[[id]]
+  }
+})
+
 unpack_course <- function(id, destination) {
   stopifnot(length(id) == 1L, id %in% names(hashes()))
-  input <- xzfile(asset("extdata", paste0(id, ".xz")), "rb")
-  on.exit(close(input))
-  data <- readBin(input, "raw", 32L * 1024L^2)
+  data <- course_bytes(id)
   if (digest::digest(data, "sha256", serialize = FALSE) != hashes()[[id]]) {
-    stop("Kursdaten besch\u00e4digt.")
+    stop("Corrupt course database.")
   }
   writeBin(data, destination)
   invisible(destination)
@@ -29,7 +44,7 @@ unpack_course <- function(id, destination) {
 #' unlink(path)
 #' @export
 export_course <- function(file, course = "boulingua") {
-  if (file.exists(file)) stop("Zieldatei existiert bereits.")
+  if (file.exists(file)) stop("Destination already exists.")
   unpack_course(course, file)
 }
 
@@ -40,15 +55,15 @@ catalog_path <- function(db = NULL) {
   id <- "boulingua"
   if (!is.null(db)) {
     stopifnot(is.character(db), length(db) == 1L, file.exists(db), !dir.exists(db))
-    known <- c(current, hashes("SHA256SUMS-0.1.0"))
+    known <- c(current, hashes("SHA256SUMS-0.2.0"), hashes("SHA256SUMS-0.1.0"))
     id <- names(known)[match(digest::digest(file = db, algo = "sha256"), known)]
-    if (is.na(id)) stop("Bitte eine unver\u00e4nderte Kursdatenbank verwenden.")
+    if (is.na(id)) stop("Select an unmodified course database.")
   }
   path <- file.path(tempdir(), paste0("boulingua-", current[[id]], ".sqlite"))
   if (!file.exists(path)) unpack_course(id, path)
   if (digest::digest(file = path, algo = "sha256") != current[[id]] ||
       any(file.exists(paste0(path, c("-wal", "-shm", "-journal"))))) {
-    stop("Lokale Kurskopie besch\u00e4digt.")
+    stop("Corrupt local course copy.")
   }
   path
 }
@@ -66,7 +81,7 @@ read_catalog <- function(db = NULL) {
 
 #' Inspect lessons and digital worksheet fields
 #'
-#' @param db Optional unmodified 0.1.0 or 0.2.0 export. Its checksum selects
+#' @param db Optional unmodified 0.1.0, 0.2.0 or 0.3.0 export. Its checksum selects
 #'   the corresponding illustrated course snapshot in the package.
 #' @param course Course identifier.
 #' @param number Unit number, from 1 to 12.
@@ -84,7 +99,7 @@ lesson <- function(course, number, db = NULL) {
   info <- catalog$units
   stopifnot(length(course) == 1L, length(number) == 1L)
   selected <- which(info$course == course & info$number == number)
-  if (length(selected) != 1L) stop("Unbekannte Einheit.")
+  if (length(selected) != 1L) stop("Unknown unit.")
   pick_lesson(catalog, info$unit[selected])
 }
 

@@ -5,14 +5,23 @@
 \alias{study_plan}
 \title{Study history and practice priorities}
 \usage{
-practice_history(progress = progress_path(), db = NULL)
+practice_history(progress = progress_path(), db = NULL, interface = "en")
 
-study_plan(course, progress = progress_path(), db = NULL, today = Sys.Date())
+study_plan(
+  course,
+  progress = progress_path(),
+  db = NULL,
+  today = Sys.Date(),
+  interface = "en"
+)
 }
 \arguments{
 \item{progress}{Path of the learner's private database.}
 
-\item{db}{Optional unmodified 0.1.0 or 0.2.0 course export.}
+\item{db}{Optional unmodified 0.1.0, 0.2.0 or 0.3.0 course export.}
+
+\item{interface}{Language of built-in action labels and feedback in the
+returned data. Stored answers and model suggestions keep their language.}
 
 \item{course}{Course identifier.}
 

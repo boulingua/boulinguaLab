@@ -7,14 +7,14 @@ app_ui <- function() {
     sprintf("@font-face{font-family:Source; font-weight:%s;src:url(%s) format('woff2')}",
             if (style == "regular") "400" else "700", uri(paste0(style, ".woff2"), "font/woff2"))
   }, character(1))
-  tags$div(lang = "de",
-    tags$head(tags$title("Boulingua \u00b7 Sprachstudio"),
+  tags$div(id = "lab", lang = "en",
+    tags$head(tags$title("Boulingua Lab"),
       tags$link(rel = "icon", href = uri("logo.png", "image/png")),
       tags$meta(name = "viewport", content = "width=device-width, initial-scale=1"),
       tags$style(shiny::HTML(paste(c(fonts, app_file("style.css")), collapse = "\n"))),
       tags$script(shiny::HTML(app_file("app.js")))),
     tags$div(id = "busy", hidden = "hidden", tags$span(role = "status"),
-      button("Abbrechen", "cancel")),
+      button("Cancel", "cancel")),
     tags$div(id = "notice", role = "status", 'aria-live' = "polite"),
     shiny::uiOutput("page"))
 }
@@ -22,25 +22,27 @@ app_ui <- function() {
 # Run long operations in an isolated R process. Never send DB connections.
 job_worker <- function(type, args) {
   tryCatch({
-    if (type == "speech") return(list(text = do.call(boulinguaR::transcribe_answer, args)))
-    if (type == "advice") return(list(plan = do.call(boulinguaR::learning_advice, args)))
-    if (type == "pull") return(list(model = do.call(boulinguaR::install_model, args)))
-    list(results = lapply(args, function(x) do.call(boulinguaR::review_answer, x)))
+    if (type == "speech") return(list(text = do.call(boulinguaLab::transcribe_answer, args)))
+    if (type == "advice") return(list(plan = do.call(boulinguaLab::learning_advice, args)))
+    if (type == "pull") return(list(model = do.call(boulinguaLab::install_model, args)))
+    list(results = lapply(args, function(x) do.call(boulinguaLab::review_answer, x)))
   }, error = function(e) list(error = "Vorgang fehlgeschlagen. Dienst, Modell und Ressourcen pr\u00fcfen."))
 }
 
-review_jobs <- function(fields, data, language, model, gpu) {
+review_jobs <- function(fields, data, language, model, gpu, interface = "en") {
   lapply(seq_len(nrow(fields)), function(i) {
     f <- fields[i, ]
     step <- data$steps$body[data$steps$phase == f$phase]
-    prompt <- paste(data$info$title, data$info$level, step, f$prompt, sep = "\n")
+    ui <- messages(interface)
+    prompt_text <- if (f$kind == "word" || f$phase == "practise") f$prompt else built_in(f$prompt, ui)
+    prompt <- paste(data$info$title, data$info$level, lesson_text(step, f$phase, ui), prompt_text, sep = "\n")
     context <- if (f$phase == "practise") data$info$solutions else ""
     if (f$phase %in% c("practise", "apply", "input", "words")) {
       room <- max(0, min(8000, 13000 - nchar(prompt) - nchar(f$answer)) - nchar(context) - 2)
       context <- paste(context, substr(data$info$reading, 1, room), sep = "\n")
     }
     list(task = prompt, answer = f$answer, language = language, reference = context,
-         model = model, spoken = f$spoken, allow_gpu = gpu)
+         model = model, spoken = f$spoken, allow_gpu = gpu, feedback_language = interface)
   })
 }
 
@@ -59,13 +61,16 @@ parse_fields <- function(fields, answers, spoken) {
   fields
 }
 
-app_server <- function(catalog, progress, db = NULL) {
+app_server <- function(catalog, progress, db = NULL, interface = NULL) {
+  force(interface)
   force(db)
   force(catalog)
   force(progress)
   function(input, output, session) {
     con <- open_record(progress)
     state <- new.env(parent = emptyenv())
+    state$interface <- saved_interface(con, interface)
+    state$rating <- ""
     state$unit <- catalog$units$unit[1]
     state$phase <- "activate"
     state$view <- "learn"
@@ -78,7 +83,13 @@ app_server <- function(catalog, progress, db = NULL) {
       state$phase <- last$phase
     }
     version <- shiny::reactiveVal(1L)
-    send <- function(text, busy = FALSE) session$sendCustomMessage("status", list(text = text, busy = busy))
+    send <- function(text, busy = FALSE) {
+      msg <- built_in(text, messages(state$interface))
+      session$sendCustomMessage("status", list(text = msg, busy = busy))
+    }
+    advice_key <- function() {
+      if (state$interface == "de") course() else paste(course(), state$interface, sep = "@")
+    }
     course <- function() catalog$units$course[match(state$unit, catalog$units$unit)]
     current <- function() pick_lesson(catalog, state$unit)
     selection <- function() catalog$courses[catalog$courses$course == course(), ]
@@ -104,26 +115,29 @@ app_server <- function(catalog, progress, db = NULL) {
 
     output$page <- shiny::renderUI({
       v <- version()
+      ui <- messages(state$interface)
       h <- history_rows(con, catalog)
       p <- plan(h)
       advice <- DBI::dbGetQuery(con, "SELECT * FROM advice WHERE course=? AND latest=? AND day=?",
-        params = list(course(), max(c(0, h$id[h$unit %in% p$unit])), as.character(Sys.Date())))
-      nav <- c(learn = "Lernen", plan = "Lernplan", settings = "Lokale Modelle")
-      tags$div(id = "screen", 'data-version' = v,
+        params = list(advice_key(), max(c(0, h$id[h$unit %in% p$unit])), as.character(Sys.Date())))
+      nav <- c(learn = ui$learn, plan = ui$plan, settings = ui$settings)
+      tags$div(id = "screen", lang = state$interface, 'data-version' = v,
+        'data-messages' = client_messages(ui), 'data-lang' = selection()$lang,
         tags$header(tags$div(class = "top",
           tags$div(class = "brand", tags$img(src = uri("logo.png", "image/png"), alt = ""),
-                   "boulingua", tags$span("Sprachstudio")),
-          tags$nav('aria-label' = "Hauptmen\u00fc",
+                   "Boulingua Lab"),
+          tags$nav('aria-label' = ui$main,
             lapply(names(nav), function(x) button(nav[[x]], "view", x,
               if (state$view == x) "active" else "", 'aria-current' = if (state$view == x) "page"))),
-          tags$span(id = "saved", "Lokal gespeichert"))),
+          interface_control(state$interface, ui),
+          tags$span(id = "saved", ui$saved, role = "status"))),
         tags$div(class = "workspace",
-          side_view(catalog, course(), state$unit, p),
+          side_view(catalog, course(), state$unit, p, ui),
           tags$main(id = "content", tabindex = "-1", switch(state$view,
             learn = unit_view(current(), state$phase, fields(), h, p, selection()$lang,
-                              state$speech, nzchar(state$model)),
-            plan = plan_view(p, h, state$model, advice),
-            settings = settings_view(state$status, state$gpu, state$model)))),
+                              state$speech, nzchar(state$model), ui, state$rating),
+            plan = plan_view(p, h, state$model, advice, ui),
+            settings = settings_view(state$status, state$gpu, state$model, ui)))),
         tags$footer("Boulingua \u00b7 S. Le Boulanger \u00b7 ", link("CC BY-SA 4.0",
           "https://creativecommons.org/licenses/by-sa/4.0/")))
     })
@@ -171,6 +185,15 @@ app_server <- function(catalog, progress, db = NULL) {
         session$sendCustomMessage("saved", list(revision = ev$revision))
       }
       if (act == "save") return()
+      if (act == "interface") {
+        if (!is.character(value) || length(value) != 1L || !value %in% interfaces) return()
+        DBI::dbExecute(con, "INSERT OR REPLACE INTO bookmark VALUES ('interface',?,'')",
+                       params = list(value))
+        state$interface <- value
+        state$rating <- if (isTRUE(ev$rating %in% c("30", "65", "100"))) ev$rating else ""
+        return(change())
+      }
+      state$rating <- ""
       if (act == "submit") {
         score <- if (ev$rating %in% c("30", "65", "100")) as.numeric(ev$rating) else NA_real_
         submit(con, f, score)
@@ -179,10 +202,10 @@ app_server <- function(catalog, progress, db = NULL) {
         h <- history_rows(con, catalog)
         latest <- max(c(0, h$id[h$unit %in% plan(h)$unit]))
         args <- list(course = course(), progress = progress, db = db, model = state$model,
-                     allow_gpu = state$gpu)
+                     allow_gpu = state$gpu, feedback_language = state$interface)
         return(start("advice", args, "Mistral plant drei \u00dcbungstermine \u2026", function(res) {
           DBI::dbExecute(con, "INSERT OR REPLACE INTO advice VALUES (?,?,?,?,?)",
-            params = list(course(), latest, as.character(Sys.Date()), state$model,
+            params = list(advice_key(), latest, as.character(Sys.Date()), state$model,
                           as.character(jsonlite::toJSON(res$plan))))
           send("Empfehlung gespeichert.")
           change()
@@ -192,14 +215,14 @@ app_server <- function(catalog, progress, db = NULL) {
         entries <- f[nzchar(trimws(f$answer)) & f$kind != "check" &
                        (value == "all" | f$field == value), , drop = FALSE]
         if (!nrow(entries)) stop("Bitte zuerst eine Antwort eingeben.")
-        args <- review_jobs(entries, current(), selection()$language, state$model, state$gpu)
-        return(start("review", args, paste("Mistral pr\u00fcft", length(args), "Antwort(en) lokal \u2026"),
+        args <- review_jobs(entries, current(), selection()$language, state$model, state$gpu, state$interface)
+        return(start("review", args, messages(state$interface)$reviewing,
           function(res) {
             DBI::dbWithTransaction(con, {
               for (i in seq_along(res$results)) {
                 r <- res$results[[i]]
                 a <- entries[i, ]
-                text <- paste(r$correction, r$feedback, paste("N\u00e4chste \u00dcbung \u00b7", r$next_step), sep = "\n\n")
+                text <- paste(r$correction, r$feedback, paste(messages(state$interface)$nextStep, "\u00b7", r$next_step), sep = "\n\n")
                 attempt(con, a$field, a$answer, a$spoken, r$model, r$score, text)
               }
             })
@@ -264,9 +287,12 @@ app_server <- function(catalog, progress, db = NULL) {
 
 #' Launch the local Boulingua study application
 #'
-#' @param db Optional unmodified 0.1.0 or 0.2.0 SQLite export. Its checksum
+#' @param db Optional unmodified 0.1.0, 0.2.0 or 0.3.0 SQLite export. Its checksum
 #'   selects the corresponding illustrated course snapshot in the package.
 #' @param progress Path to a separate private learning record.
+#' @param interface Optional initial interface language, "en", "de" or "fr".
+#'   With NULL the last slider choice for the progress file is used, or English
+#'   on first use. This is independent of the language being studied.
 #' @param port Optional local HTTP port.
 #' @param launch.browser Open a web browser when starting the application.
 #' @return Starts a Shiny application on the loopback interface until stopped.
@@ -274,8 +300,9 @@ app_server <- function(catalog, progress, db = NULL) {
 #' if (interactive()) run_app()
 #' @export
 run_app <- function(db = NULL, progress = progress_path(), port = NULL,
-                    launch.browser = interactive()) {
+                    launch.browser = interactive(), interface = NULL) {
+  if (!is.null(interface)) messages(interface)
   data <- read_catalog(db)
-  app <- shiny::shinyApp(ui = app_ui(), server = app_server(data, progress, db))
+  app <- shiny::shinyApp(ui = app_ui(), server = app_server(data, progress, db, interface))
   shiny::runApp(app, host = "127.0.0.1", port = port, launch.browser = launch.browser)
 }

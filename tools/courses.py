@@ -158,7 +158,7 @@ def illustrations(folder, db):
     links = json.loads(read("worksheets.json"))
     drawings = json.loads(read("plates.json"))
     titles = {d["id"]: d["title"] for d in drawings}
-    assert len(links) == len({row["source"] for row in links}) == 396
+    assert len(links) == len({row["source"] for row in links}) == 720
     assert len(drawings) == len(titles) == 254 and set(titles) == {row["id"] for row in links}
     for d in drawings:
         assert re.fullmatch(r"\d{3}", d["id"]) and d["path"] == f'plates/{d["id"]}.svg'
@@ -207,7 +207,7 @@ def compile_all(folder, target):
                 section, leaf = path[8:-9].split("/units/")
                 course = repo + "-" + re.sub(r"[/_]", "-", section).replace("kurs-", "")
                 unit = course + "/" + leaf
-                label = meta["cefr_level"] if repo == "daf" else (
+                label = meta["cefr_level"] if section.startswith(("kurs-", "kurs_")) else (
                     "Klasse " + str(meta["klassenstufe"]) + " · " +
                     ("G + M" if "gm" in section else "E"))
                 db.execute("INSERT OR IGNORE INTO courses VALUES (?,?,?,?,?)",
@@ -248,7 +248,12 @@ def compile_all(folder, target):
         assert not artwork
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         counts = db.execute("SELECT course,count(*) FROM units GROUP BY course ORDER BY course").fetchall()
-        assert len(counts) == 33 and set(n for _, n in counts) == {12}
+        expected = {"a1", "a2", "b1", "b2", "c1"}
+        for track, last in (("gm", 10), ("e", 13)):
+            expected.update(f"track-{track}-kl{n:02}" for n in range(5, last + 1))
+        assert {k for k, _ in counts} == {f"{r}-{c}" for r in PINS for c in expected}
+        assert set(n for _, n in counts) == {12}
+        assert not db.execute("SELECT course FROM units GROUP BY course HAVING min(number)<>1 OR max(number)<>12").fetchall()
         print(db.execute("SELECT kind, count(*) FROM fields GROUP BY kind").fetchall())
         db.commit()
         target.mkdir(exist_ok=True, parents=True)
@@ -273,8 +278,13 @@ def compile_all(folder, target):
             out.close()
             hashes.append(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name)
         ext = ROOT / "inst/extdata"
-        for path in target.glob("*.sqlite"):
-            (ext / (path.stem + ".xz")).write_bytes(lzma.compress(path.read_bytes()))
+        # A single XZ dictionary can share identical content across exports.
+        # Files stay byte-identical to their individually downloadable copies.
+        sizes = []
+        with lzma.open(ext / "catalog.xz", "wb", preset=8) as stream:
+            for row in hashes:
+                sizes.append(stream.write((target / row[66:]).read_bytes()))
+        (ext / "SIZES").write_text("".join(f"{size}\n" for size in sizes))
         for parent in (target, ext):
             (parent / "SHA256SUMS").write_text("\n".join(hashes) + "\n")
 

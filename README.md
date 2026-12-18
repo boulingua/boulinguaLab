@@ -1,60 +1,75 @@
-# boulinguaR · Sprachstudio
+# Boulingua Lab <picture class="cttir-readme-logo"><source class="cttir-logo-dark-source" media="(prefers-color-scheme: dark)" srcset="man/figures/logo-dark.svg" /><img src="man/figures/logo.svg" align="right" alt="Boulingua Lab logo" width="120" height="139" /></picture>
 
-Mit **boulinguaR** kannst du in einer lokalen Shiny-App Deutsch, Englisch und Französisch lernen. Wähle einen Kurs, bearbeite das Lernblatt direkt im Browser und steige beim nächsten Start an deiner letzten Stelle wieder ein. Alle 33 Kurse sind im Paket enthalten.
+<!-- badges: start -->
+[![Package checks](https://github.com/boulingua/boulinguaLab/actions/workflows/check.yaml/badge.svg)](https://github.com/boulingua/boulinguaLab/actions/workflows/check.yaml)
+[![Documentation](https://github.com/boulingua/boulinguaLab/actions/workflows/pkgdown.yaml/badge.svg)](https://boulingua.github.io/boulinguaLab/)
+[![Code licence](https://img.shields.io/badge/code-MIT-blue.svg)](https://github.com/boulingua/boulinguaLab/blob/main/LICENSE.md)
+[![Course licence](https://img.shields.io/badge/materials-CC_BY--SA_4.0-green.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
+<!-- badges: end -->
 
-[Gesamte Kursdatenbank herunterladen](https://github.com/boulingua/boulinguaR/releases/download/v0.2.0/boulingua.sqlite) · [Einzelne Kurse](docs/downloads.md) · [Einrichtung und Datenschutz](docs/local.md)
+Practise **German, English or French** in a Shiny app that runs on your computer. Read a dialogue, fill in an illustrated worksheet and return to your last exercise the next time you open R. All 60 courses work offline after installation. No account is required.
 
-![Das Sprachstudio zeigt die erste Einheit des Deutschkurses A1 mit Kursauswahl, Lernzielen und den Phasen des Lernblatts.](docs/lernen.png)
+[English guide](https://boulingua.github.io/boulinguaLab/articles/getting-started.html) · [Deutsche Anleitung](https://boulingua.github.io/boulinguaLab/articles/getting-started-de.html) · [Guide en français](https://boulingua.github.io/boulinguaLab/articles/getting-started-fr.html)
+
+![German A1 with English controls, an illustrated greeting and twelve units in the sidebar.](https://raw.githubusercontent.com/boulingua/boulinguaLab/main/docs/learn.png)
 
 ## Start in R
 
-Für die Installation brauchst du R ab Version 4.1 und einen Internetzugang. Beim Lernen kannst du offline bleiben. Das Öffnen der verlinkten Originale und das Laden neuer Modelle benötigen Internet.
+Use R 4.1 or later. Installation, linked originals and new model downloads need an internet connection. Set `build_vignettes = TRUE` with Pandoc available to install the three guides locally.
 
 ```r
 install.packages("remotes")
-remotes::install_github("boulingua/boulinguaR@v0.2.0", upgrade = "never")
-boulinguaR::run_app()
+remotes::install_github("boulingua/boulinguaLab@v0.3.0", upgrade = "never")
+boulinguaLab::run_app()
 ```
 
-Wähle zum Beispiel **Deutsch → A1 → Begrüßung und Name**. Lies den Dialog und ergänze unter **Üben** die fünf Verbformen im ersten Feld. Nach der Abgabe kannst du die Lösungshinweise aufklappen. Unter **Anwenden** schreibst oder sprichst du einen eigenen Beitrag. Du darfst erfundene Angaben verwenden.
+Use the **DE · FR · EN** slider to change the interface. This also sets the language requested for new feedback. The course menu changes what you study. You can work on a German exercise with French controls.
 
-![Digitale Variante des ersten Deutsch-Lernblatts mit Aufgabenstellung und Eingabefeld für die Teilantworten.](docs/lernblatt.png)
+Select **German → A1 → Begrüßung und Name**. In **Practise**, enter the five verb forms in the first box. Choose **Submit answers** and open the answer guide. In **Apply**, introduce yourself in your own words. You can use a fictional name.
 
-## Was enthalten ist
+![The digital worksheet with a reference text, exercises and an editable answer field.](https://raw.githubusercontent.com/boulingua/boulinguaLab/main/docs/worksheet.png)
 
-| Sprache und Original | Kurse | Einheiten | Umfang |
-|---|---:|---:|---|
-| [Deutsch](https://boulingua.github.io/daf/) | 5 | 60 | A1 bis C1 |
-| [Englisch](https://boulingua.github.io/efl/) | 15 | 180 | Klassen 5–10 G + M und 5–13 E |
-| [Französisch](https://boulingua.github.io/fle/) | 13 | 156 | Klassen 6–10 G + M und 6–13 E |
+## Course library
 
-- **[254 Zeichnungen](https://github.com/boulingua/illustrations/blob/v1.0.0/GALERIE.md)** passend zu den Lernblättern. Klicke auf das Motiv, um es zu vergrößern oder mit Lizenzzeile als SVG zu speichern. Bilder und Bildtitel sind auch offline verfügbar.
-- **396 digitale Lernblätter** mit Lesetexten, gruppierten Übungsfeldern, eigenen Beiträgen, Rückblick und Lösungshinweisen. Wo die Druckfassung eine Wortliste anbietet, gibt es Felder für eigene Beispiele. 256 Einheiten enthalten zusätzlich einen Worttest mit direktem Abgleich.
-- **396 freiwillige Prüfungsübungen** mit Antwortfeld. Einzelne Aufgaben setzen Vorlesen, Partnerarbeit oder die Originalseite voraus. Die formale Prüfung der Aufgaben durch die Kursredaktion steht teilweise aus. Es gibt keine Zertifizierung oder automatische Einstufung.
-- **Lernplan und Verlauf** mit offenen Aufgaben, Wiederholungsterminen, Selbstbewertungen, Worttests und optionalen Modellrückmeldungen. Alle Übungs- und Anwendungsfelder einer Einheit abzugeben zählt als Abschluss. Der Lernplan zeigt die letzten 50 Antworten. Die R-Funktion `practice_history()` liefert den gesamten Verlauf.
-- **Optionale lokale Korrektur** mit Mistral über [Ollama](https://ollama.com/) und [ollamar](https://cran.r-project.org/package=ollamar). Du kannst einzelne Antworten, alle ausgefüllten Felder der aktuellen Phase oder einen Plan für die nächsten drei Termine anfordern.
-- **Spracheingabe** über [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Prüfe das Transkript vor der Korrektur. Das Modell beurteilt den Inhalt und die sprachliche Form des Texts. Aussprache, Akzent und Intonation werden nicht bewertet.
+Each language offers five CEFR courses and two school tracks. Every course has twelve units. The same lessons appear on the linked teaching sites and in the package.
 
-Weitere angekündigte Boulingua-Sprachen folgen erst mit veröffentlichten Kursen. Die PDFs bleiben über Links auf den Kurswebsites erreichbar. Die Datenbanken enthalten keine PDF- oder Audiodateien.
+| Original collection | Courses | Units | CEFR | G + M | E |
+|---|---:|---:|---|---|---|
+| [German](https://boulingua.github.io/daf/) | 20 | 240 | A1–C1 | Years 5–10 | Years 5–13 |
+| [English](https://boulingua.github.io/efl/) | 20 | 240 | A1–C1 | Years 5–10 | Years 5–13 |
+| [French](https://boulingua.github.io/fle/) | 20 | 240 | A1–C1 | Years 5–10 | Years 5–13 |
 
-## Kursdaten in R verwenden
+- **720 digital worksheets** include readings, grouped exercises, a personal response, reflection and answer guidance. Vocabulary practice follows the source materials. 580 units have word quizzes.
+- **[254 illustrations](https://github.com/boulingua/illustrations)** are reused across related topics. Select a drawing to enlarge it or save a credited SVG.
+- **720 optional practice assessments** include tasks that may require a partner, a reader or the original website. Level and curriculum mappings are proposals. Teacher review remains necessary before using assessments for grading.
+- **Study plan** shows your next task, review dates and the latest 50 answers. Submit every Practise and Apply field to complete a unit. Drafts remain editable. `practice_history()` returns the full history for the selected catalogue.
+
+## Download or inspect the data
+
+[All courses in one SQLite database](https://github.com/boulingua/boulinguaLab/releases/download/v0.3.0/boulingua.sqlite) · [Individual course downloads](https://github.com/boulingua/boulinguaLab/blob/main/docs/downloads.md) · [SHA-256 checksums](https://github.com/boulingua/boulinguaLab/releases/download/v0.3.0/SHA256SUMS)
 
 ```r
-library(boulinguaR)
+library(boulinguaLab)
 courses()
 unit <- lesson("daf-a1", 1)
 unit$info$title
 unit$info$cartoon_alt
 subset(unit$fields, phase == "practise", select = c(position, prompt))
 
-export_course("deutsch-a1.sqlite", "daf-a1")
-run_app(db = "deutsch-a1.sqlite")
+export_course("german-a1.sqlite", "daf-a1")
+run_app(db = "german-a1.sqlite", interface = "fr")
 ```
 
-Der Export enthält ausschließlich Lehrmaterial. Die App erkennt unveränderte Downloads der Versionen 0.1.0 und 0.2.0 an ihrer Prüfsumme und öffnet die aktuelle bebilderte Fassung aus dem Paket. Die bisherigen Eingabefelder und Lernstände bleiben erhalten. Mit `progress_path()` findest du die separate persönliche Lerndatei. Für mehrere Personen am selben Rechner verwende eigene Betriebssystemkonten oder getrennte Dateien mit `run_app(progress = "mein-lernstand.sqlite")`.
+Exports contain teaching materials only. PDFs stay on the original course sites. The app recognises unmodified exports from versions 0.1.0 through 0.3.0 by checksum and opens the corresponding current course data. `progress_path()` locates your private record and recognises an existing record from `boulinguaR`. For separate learners, use separate operating system accounts or give each learner a different `progress` file.
 
-## Entwicklung und Nutzungsrechte
+## Optional local feedback
 
-[Architektur](docs/architecture.md) · [Datenaufbau und Prüfungen](docs/verification.md) · [Quellversionen](tools/sources.json)
+Under **Local models**, check the available memory and CPU resources. You can opt into GPU use. With [Ollama](https://ollama.com/) and [ollamar](https://cran.r-project.org/package=ollamar), select a compatible Mistral model to review one answer, a set of completed fields or your next three practice sessions. Always check its suggestions.
 
-Die Originalkurse stammen von **S. Le Boulanger**. Für die Inhalte, digitalen Bearbeitungen und Kursdatenbanken gilt [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Die Software steht unter der [MIT-Lizenz](LICENSE.md). [Weitere Hinweise](NOTICE.md) und die Tabelle `sources` dokumentieren Herkunft und Drittmaterial.
+With [whisper.cpp](https://github.com/ggml-org/whisper.cpp), record an answer of up to 60 seconds and edit the transcript before requesting feedback. The model reviews the text. It cannot assess pronunciation, accent or intonation.
+
+[Setup and privacy](https://github.com/boulingua/boulinguaLab/blob/main/docs/local.md) · [Architecture](https://github.com/boulingua/boulinguaLab/blob/main/docs/architecture.md) · [Data checks](https://github.com/boulingua/boulinguaLab/blob/main/docs/verification.md) · [Source revisions](https://github.com/boulingua/boulinguaLab/blob/main/tools/sources.json)
+
+## Credits and reuse
+
+Original teaching materials by **S. Le Boulanger**. Course content, illustrations, adaptations and course databases are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The software uses the [MIT licence](https://github.com/boulingua/boulinguaLab/blob/main/LICENSE.md). See the [notices](https://github.com/boulingua/boulinguaLab/blob/main/NOTICE.md) and each database's `sources` table for details.

@@ -8,11 +8,12 @@ run_app(
   db = NULL,
   progress = progress_path(),
   port = NULL,
-  launch.browser = interactive()
+  launch.browser = interactive(),
+  interface = NULL
 )
 }
 \arguments{
-\item{db}{Optional unmodified 0.1.0 or 0.2.0 SQLite export. Its checksum
+\item{db}{Optional unmodified 0.1.0, 0.2.0 or 0.3.0 SQLite export. Its checksum
 selects the corresponding illustrated course snapshot in the package.}
 
 \item{progress}{Path to a separate private learning record.}
@@ -20,6 +21,10 @@ selects the corresponding illustrated course snapshot in the package.}
 \item{port}{Optional local HTTP port.}
 
 \item{launch.browser}{Open a web browser when starting the application.}
+
+\item{interface}{Optional initial interface language, "en", "de" or "fr".
+With NULL the last slider choice for the progress file is used, or English
+on first use. This is independent of the language being studied.}
 }
 \value{
 Starts a Shiny application on the loopback interface until stopped.

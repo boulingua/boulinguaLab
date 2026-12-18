@@ -9,7 +9,8 @@ learning_advice(
   progress = progress_path(),
   db = NULL,
   model = NULL,
-  allow_gpu = FALSE
+  allow_gpu = FALSE,
+  feedback_language = "en"
 )
 }
 \arguments{
@@ -17,12 +18,15 @@ learning_advice(
 
 \item{progress}{Path of the learner's private database.}
 
-\item{db}{Optional unmodified 0.1.0 or 0.2.0 course export.}
+\item{db}{Optional unmodified 0.1.0, 0.2.0 or 0.3.0 course export.}
 
 \item{model}{Local model name or NULL for automatic selection.}
 
 \item{allow_gpu}{Consider a GPU when there is enough reported free video memory.
 With the default FALSE, inference requests use CPU only.}
+
+\item{feedback_language}{Language for explanations, "de", "en" or "fr".
+Correction examples stay in the target language.}
 }
 \value{
 Three suggested practice sessions as a character vector.

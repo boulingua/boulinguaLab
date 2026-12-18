@@ -1,3 +1,3 @@
 library(testthat)
-library(boulinguaR)
-test_check("boulinguaR")
+library(boulinguaLab)
+test_check("boulinguaLab")

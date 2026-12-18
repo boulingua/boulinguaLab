@@ -65,7 +65,7 @@ test_that("a different database with a drafts table stays unchanged", {
   DBI::dbExecute(con, "CREATE TABLE drafts(note TEXT)")
   DBI::dbDisconnect(con)
   before <- digest::digest(file = p)
-  expect_error(open_record(p), "Lerndatei")
+  expect_error(open_record(p), "progress file")
   expect_identical(digest::digest(file = p), before)
   unlink(p)
 })

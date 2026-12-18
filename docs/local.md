@@ -1,50 +1,52 @@
-# Lokal lernen
+# Local models, speech and privacy
 
-## Korrekturen aktivieren
+## Enable feedback
 
-1. [Ollama](https://ollama.com/download) installieren und die lokale Anwendung starten. Alternativ im Terminal `ollama serve` ausführen. Für einen rein lokalen Dienst lässt sich vor dem Start `OLLAMA_NO_CLOUD=1` setzen.
-2. In R einmal `install.packages("ollamar")` ausführen. Danach `boulinguaR::run_app()` starten.
-3. Unter **Lokale Modelle** die Empfehlung prüfen. Ein bereits vorhandenes passendes Modell auswählen oder den Download in der App bestätigen. Die Auswahl gilt für die Sitzung. Der Modellordner von Ollama bleibt erhalten.
-4. Eine Aufgabe bearbeiten. **Einzeln korrigieren** liefert eine überarbeitete Fassung, eine Begründung und eine nächste Übung. Für mehrere Antworten gibt es **Ausgefüllte Felder korrigieren**. Auf der CPU kann jede Rückmeldung mehrere Minuten dauern.
-5. Unter **Lernplan** lässt sich ein Vorschlag für die nächsten drei Übungstermine erzeugen. Das Modell bekommt dafür die priorisierten Kurseinheiten, Übungswerte und zusammengefasste Aktivitäten. Die einzelnen Antworten bleiben aus dieser Anfrage heraus.
+1. Install [Ollama](https://ollama.com/download) and start the local service. You can run `ollama serve` from a terminal. To disable its cloud features, set `OLLAMA_NO_CLOUD=1` before starting it.
+2. Run `install.packages("ollamar")` in R, then `boulinguaLab::run_app()`.
+3. Open **Local models**. Check the estimated resource budget. Select an installed model or confirm a download. The selection lasts for the current session. Ollama keeps the weights.
+4. Type an answer. Choose **Review this answer** to see a suggested correction, an explanation, a next task and a practice score. You can also request feedback on all filled fields in this activity. CPU processing can take several minutes per response.
+5. Under **Study plan**, request three practice sessions. The model receives a summary of prioritised units, scores and activity counts. Individual answers stay out of this request.
 
 ```r
-library(boulinguaR)
+library(boulinguaLab)
 local_status()
-# Optional, lädt mehrere GB in den lokalen Ollama-Dienst
+# Optional download of several gigabytes, only if the tag fits the device
 install_model("ministral-3:3b")
 review_answer("Stelle dich kurz auf Deutsch vor.",
-              "Hallo, ich kommen aus Italien.", "Deutsch")
-learning_advice("daf-a1")
+              "Hallo, ich kommen aus Italien.", "Deutsch",
+              feedback_language = "en")
+learning_advice("daf-a1", feedback_language = "fr")
 ```
 
-Die Schätzung verwendet die gemeldete Zahl physischer CPU-Kerne, verfügbaren Arbeitsspeicher und auf Wunsch den freien Speicher einer einzelnen NVIDIA-GPU. Auf anderen Systemen bleibt die CPU-Option. Ollama entscheidet über die tatsächliche Auslagerung. Die Werte sind konservative Richtwerte für die [Ministral-3-Modelle](https://ollama.com/library/ministral-3), keine Leistungsgarantie.
+The estimator uses reported physical cores, available RAM and optionally the free memory of a single NVIDIA GPU. GPU selection requires at least two cores and 4 GiB of available RAM. CPU mode is the default. Actual offloading depends on Ollama. The estimates below describe the app's selection rules for [Ministral 3](https://ollama.com/library/ministral-3).
 
-| Modell | Download ungefähr | CPU-Kerne ab | Freier RAM für CPU ab | Freier GPU-Speicher ab |
+| Tag | Approximate download | CPU cores | Free RAM for CPU | Free GPU memory |
 |---|---:|---:|---:|---:|
-| ministral-3:3b | 3 GB | 2 | 6,9 GiB | 5,5 GiB |
-| ministral-3:8b | 6 GB | 4 | 10,8 GiB | 8,5 GiB |
-| ministral-3:14b | 9,1 GB | 8 | 14,9 GiB | 11,6 GiB |
+| ministral-3:3b | 3 GB | 2 | 6.9 GiB | 5.5 GiB |
+| ministral-3:8b | 6 GB | 4 | 10.8 GiB | 8.5 GiB |
+| ministral-3:14b | 9.1 GB | 8 | 14.9 GiB | 11.6 GiB |
 
-Für GPU-Betrieb sind zusätzlich mindestens zwei Kerne und 4 GiB freier RAM vorgesehen. Vorhandene lokale Tags `mistral:7b` und `mistral:latest` werden anhand der gemeldeten Größe geprüft. Halte im Modellverzeichnis zusätzlichen Platz für den Download frei. Ein Klick auf Abbrechen beendet den lokalen Auftrag. Bereits von Ollama geladene Daten können verbleiben.
+Installed `mistral:7b` and `mistral:latest` tags are checked using their reported sizes. Keep additional free disk space for the download. Cancelling a download can leave partial files in Ollama. No model is downloaded on startup.
 
-Die App spricht ausschließlich `127.0.0.1` an. Bei einem abweichenden lokalen Port vor dem Start etwa `Sys.setenv(BOULINGUA_OLLAMA_PORT = "11435")` setzen. Verwende einen eigenen vertrauenswürdigen lokalen Ollama-Dienst mit lokalen Gewichten. Prüfe Modellantworten anhand der Aufgaben und Lösungshinweise. Die Übungswerte sind Schätzungen und können irren.
+The model client uses `127.0.0.1`. For a different local port, set `Sys.setenv(BOULINGUA_OLLAMA_PORT = "11435")` before launching. Use a trusted local service and local weights. Compare proposed corrections with the task and answer guide.
 
-## Antworten sprechen
+## Speak an answer
 
-Installiere [whisper.cpp](https://github.com/ggml-org/whisper.cpp) mit `whisper-cli` im Suchpfad. Wähle ein [mehrsprachiges Modell](https://github.com/ggml-org/whisper.cpp/tree/master/models) wie `ggml-base.bin` oder `ggml-small.bin`. Englische Spezialmodelle mit `.en` sind für Deutsch und Französisch ungeeignet.
+Install [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and put `whisper-cli` on your path. Choose a multilingual model and set its actual location before starting the app.
 
 ```r
-Sys.setenv(BOULINGUA_WHISPER_MODEL = "/pfad/zum/ggml-base.bin")
-boulinguaR::local_status()$speech
-boulinguaR::run_app()
+Sys.setenv(BOULINGUA_WHISPER_MODEL = "/path/to/ggml-base.bin")
+boulinguaLab::local_status()$speech
+boulinguaLab::run_app()
 ```
 
-Bei ausreichender Kapazität erscheint **Antwort sprechen** unter den großen Textfeldern. Erlaube im Browser den Mikrofonzugriff. Stoppe nach spätestens 60 Sekunden. Der Browser wandelt die Aufnahme lokal in Mono-PCM mit 16 kHz um. Die Erkennung läuft mit höchstens sechs CPU-Threads. Der Text ergänzt eine vorhandene Antwort. Prüfe besonders Namen, Zahlen und ähnlich klingende Wörter.
+Speech requires two CPU cores and available RAM exceeding 1.5 GiB plus twice the size of the model file. Select **Record answer** and grant microphone access. Stop within 60 seconds. Check the transcript before requesting correction. The temporary recording is removed after local processing. The editable transcript can be saved like any other answer. Only the wording, grammar and content can be reviewed. Recording quality, language and background noise affect recognition.
 
-## Was wird gespeichert?
+`transcribe_answer()` accepts mono 16 kHz, 16-bit PCM WAV files, leaving the supplied file in place.
 
-- Im lokalen Benutzerverzeichnis liegen Entwürfe, Abgaben, Transkripte, Rückmeldungen, Lernposition und Lernplan in einer unverschlüsselten SQLite-Datei. Betriebssystemzugriffe gelten auch für diese Datei. Die App ist für eine einzelne Person auf ihrem Gerät vorgesehen.
-- Die Aufnahme wird während der Erkennung zwischengespeichert und beim regulären Abschluss oder Abbruch entfernt. Bei einem Prozessabsturz können temporäre Dateien zurückbleiben. Es gibt kein Tonarchiv.
-- Nur beim gewählten Korrekturauftrag gehen Text, Aufgabe und passender Kontext an den lokalen Dienst. Der Betrieb des Dienstes und dessen Protokollierung liegen außerhalb der App.
-- Zur Sicherung nach dem Beenden die Datei aus `boulinguaR::progress_path()` kopieren. Für einen Neustart mit leerem Lernstand einen neuen Dateinamen wählen. Die Downloads bleiben frei von persönlichen Daten.
+## Protect your learning record
+
+`progress_path()` returns the location of your personal SQLite file. The file contains drafts, submitted text, scores and feedback in readable form. Store it privately. Use separate files or operating system accounts on a shared computer. Back up the file while the app is closed. To start over without losing prior work, pass a new path to `run_app(progress = "new-record.sqlite")`.
+
+The website, linked PDFs and model downloads need network access. The interactive course and its progress tracker run locally without a model.

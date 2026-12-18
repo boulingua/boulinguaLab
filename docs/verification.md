@@ -1,46 +1,36 @@
-# Kursdaten und Prüfungen
+# Building and checking course data
 
-## Bestand neu aufbauen
-
-Der Compiler liest aus den drei öffentlichen Kurs-Repositories die in [sources.json](../tools/sources.json) festgeschriebenen Commits. Für die Bilder benötigt er außerdem das öffentliche Repository [illustrations](https://github.com/boulingua/illustrations) im [festgeschriebenen Stand](../tools/illustrations.rev). Benötigt werden Python ab 3.12 mit PyYAML, Git, R und für den vollständigen Durchlauf das R-Paket `pkgload`. Die Befehle gehen von fünf benachbarten Checkouts aus. Das Ausgabeverzeichnis muss neu sein.
+The compiler uses immutable commits from [sources.json](../tools/sources.json) and [illustrations.rev](../tools/illustrations.rev). Place the public `daf`, `efl`, `fle`, `illustrations` and `boulinguaLab` checkouts side by side. Install Python 3.12 with PyYAML, Git, R, Pandoc, the package dependencies and `pkgload`. From the package root, choose a fresh output directory.
 
 ```sh
-python3 tools/courses.py .. /pfad/zur/neuen/ausgabe
+python3 tools/courses.py .. /path/to/new/output
 Rscript -e 'testthat::test_local()'
 Rscript tools/verify-catalog.R
 R CMD build .
-R CMD check --no-manual boulinguaR_0.2.0.tar.gz
+R CMD check --no-manual boulinguaLab_0.3.0.tar.gz
 ```
 
-Der Compiler erzeugt eine Gesamtdatenbank und 33 Einzeldateien. Er prüft PDF-Pfade im jeweiligen Git-Baum, Lernphasen, Zuordnungen und SQLite-Integrität. Er schreibt komprimierte Kopien und SHA-256-Prüfsummen ins Paket. Bei einer Aktualisierung müssen die Quellversionen, das Paket und die zugehörigen Download-Dateien gemeinsam geprüft und veröffentlicht werden. SQLite-Versionen können byteweise verschiedene Datenbanken erzeugen.
+For an editorial update, first pin the three course revisions. Use `python3 tools/refresh-illustrations.py .. /path/to/worksheets.json` to prepare a reviewed worksheet index. Run the illustration repository's `verify.py` with that index and pin the resulting published revision before compiling. The compiler checks the source unit, worksheet link, PDF digest, SVG digest, translated title and visible licence line. The French picture discussion retains its own stimulus. Teacher notes, assessment keys and PDF files stay outside the package.
 
-| Tabelle | Inhalt |
+| Table | Contents |
 |---|---|
-| `sources` | Git-Revision, Autor, Lizenz, Bearbeitungsvermerk und Quellenhinweise |
-| `courses` | Kurs-ID, Sprache und Klassenstufe bzw. Sprachniveau |
-| `units` | Einheit, Reihenfolge, Fertigkeiten, Quellen, Lösungshinweise und Weblinks |
-| `illustrations` | Nummer, SVG mit Lizenzzeile, SHA-256, Herkunft, Namensnennung und Lizenz |
-| `steps` | Lernphasen mit Text und Reihenfolge sowie der zugehörige Bildimpuls für eine Prüfungsaufgabe |
-| `fields` | Eingabefelder mit Aufgabenstellung und bei Worttests dem erwarteten Begriff |
+| `sources` | Revision, author, licence, adaptation and source notices |
+| `courses` | Course identifier, language and level or school year |
+| `units` | Sequence, skills, sources, answer guidance and website links |
+| `illustrations` | Drawing identifier, credited SVG, SHA-256, source and licence |
+| `steps` | Ordered activities, texts and any separate image stimulus |
+| `fields` | Form fields, prompts and expected words for quizzes |
 
-Die PDFs werden weder heruntergeladen noch in die Datenbank eingebettet. Gedrucktes Lernblatt und Online-Formular beruhen auf demselben Quelltext. Zusammenhängende Teilaufgaben werden in einem Eingabefeld bearbeitet. Die Karteikarten der Worttests maskieren Buchstaben und prüfen nach Normalisierung der Groß- und Kleinschreibung. Akzente bleiben relevant.
+The archive holds one catalogue and 60 standalone course databases. For each file the tests check SHA-256 on export, SQLite integrity, foreign keys, illustration coverage and the absence of private tables. SQLite versions can produce different binary layouts. Publish the exact files used for the package and their matching manifest together.
 
-Lernstand und Kursmaterial sind getrennt. Zur Aufgaben-ID gehören unter anderem Einheit, Phase, Feldposition und Inhalt. Ändert sich die Aufgabe, werden ältere Versuche nicht automatisch auf die neue Fassung übertragen. Lösungshinweise für das selbstständige Üben sind in der Kursdatenbank enthalten. Sie ist für offene Übungssituationen gedacht.
+`tools/verify-catalog.R` renders every activity, rotates the interface language, verifies the embedded drawing and form fields, and submits sample answers to complete every course in an in-memory learning record. The automated test suite also checks navigation, draft recovery, review scheduling and model selection with simulated resource limits.
 
-## Geprüfter Stand 0.2.0
+The [documentation site](https://boulingua.github.io/boulinguaLab/) uses [themakR](https://github.com/CTTIR/themakR). Install the package and website dependencies before running `Rscript tools/build-site.R`.
 
-- 254 Motive in 396 Einheiten. Der Compiler gleicht die Quellversion der Einheit, den PDF-Link, die SHA-256-Prüfsumme der Druckfassung und den Bildtitel in der Kurssprache ab. Jeder Einzelkurs enthält genau die verwendeten Zeichnungen.
-- Alle 2.889 Ansichten wurden mit R gerendert und die Bilddaten der zugehörigen Einheit geprüft. Bei den französischen Prüfungsaufgaben ist der Bildimpuls zur Diskussion über einen Stadtplatz separat eingebettet.
-- Die 34 SQLite-Downloads wurden mit der Vorversion verglichen. Alle bisherigen Tabellenspalten mit den Aufgaben und 10.323 Feldkennungen sind unverändert. Die App prüft die Dateisumme und öffnet die zugehörige aktuelle Paketkopie. Begleitdateien eines fremden SQLite-Programms bleiben außen vor.
-- In Chromium unter Linux wurden alle 396 Einheiten mit ihren sichtbaren Bildern und Alternativtexten gegen das Bildverzeichnis geprüft. Zusätzlich wurden die schmale Ansicht, Bildvergrößerung, SVG-Download, Kursdownload, Eingabe, Speichern, Wiederaufnahme und der französische Bildimpuls geprüft.
+## Version 0.3.0
 
-## Geprüfter Stand 0.1.0
+- 5,481 activity views and 17,985 form fields cover 720 units. The 324 added units have 324 distinct readings. All 720 practice task sets and all 720 practice assessment texts are distinct.
+- The two English school tracks sometimes share readings. The twelve Year 7 E units add specific extension tasks. All 10,323 field definitions and all 2,889 activity records from version 0.2.0 are retained.
+- A CPU trial using a locally installed Mistral model corrected a German verb in all three interface languages. Suggested explanations and follow-up tasks varied in quality and sometimes switched language. A synthetic English recording was transcribed locally and received written feedback. Hardware selection was tested with simulated limits. Physical microphones and GPU inference require separate testing.
 
-- 33 Kurse mit jeweils zwölf Einheiten. Alle 2.889 Ansichten wurden mit R gerendert. Testabgaben schlossen alle 396 Einheiten ab. Die Prüfung umfasst die technische Zuordnung und Vollständigkeit.
-- Für alle 396 Lernblätter wurde das Vorhandensein der Wortschatzabschnitte mit den Druckfassungen verglichen. Die normalisierten alphanumerischen Einträge ließen sich in Reihenfolge im PDF-Text wiederfinden. Reine Symbole wurden von diesem Textvergleich ausgenommen. Die ersten Lernblätter aller drei Sprachen wurden stichprobenartig inhaltlich verglichen.
-- Die 852 verlinkten PDFs lieferten am 18. Dezember 2026 HTTP 200 und den Typ `application/pdf`. Die Sitemaps umfassten alle 792 Einheiten- und Übungsseiten.
-- In Chromium unter Linux wurden der komplette A1-Durchlauf mit Testeingaben, Entwürfe, Wiederaufnahme, ein Worttest, Kurswechsel und ein bytegleicher Einzelexport geprüft. Die Smartphone-Ansicht wurde im Browser in schmaler Breite kontrolliert.
-- Ein synthetischer englischer Sprachbeitrag wurde über einen simulierten Mikrofoneingang im Browser aufgenommen, von whisper.cpp transkribiert und von einem lokal vorhandenen Mistral-Modell über Ollama und ollamar auf der CPU kommentiert. Eine deutsche Testantwort erhielt eine Verbkorrektur. Die Erkennung kann stark von der Aufnahme abhängen. Bei einer separaten synthetischen deutschen Kursaufnahme war das Transkript unbrauchbar.
-- Der Modell-Download wurde mit einem lokalen Testdienst geprüft. Es wurden keine neuen Gewichte geladen. Die Ressourcenregeln wurden mit simulierten Grenzfällen getestet. Ein nativer GPU-Lauf, reale Mikrofone und andere Betriebssysteme bleiben gesondert zu prüfen.
-
-Die Versuche bewerten weder die Zuverlässigkeit der Rückmeldungen über alle Sprachen noch die pädagogische Eignung oder den Lernerfolg. Die im Ursprungsmaterial teilweise noch ausstehende fachliche Prüfung wird dadurch nicht ersetzt.
+The checks establish technical consistency. They cannot establish curriculum approval, exam readiness, speech accuracy or reliable feedback for every language and device.

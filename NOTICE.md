@@ -14,7 +14,7 @@ their original terms. The Boulingua mark identifies the source courses.
 
 The software is distributed under the [MIT licence](LICENSE.md).
 
-The [254 worksheet illustrations](https://github.com/boulingua/illustrations/tree/v1.0.0)
+The [254 worksheet illustrations](https://github.com/boulingua/illustrations/tree/v1.2.0)
 are credited to S. Le Boulanger, Boulingua, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 These copies carry a visible attribution line. Each database records the
 individual source links, licence, credit and checksums in `illustrations`.
