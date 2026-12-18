@@ -47,7 +47,7 @@ html:not([data-bs-theme]) pre {padding:1em;overflow:auto}
 }
 </style>
 
-Apprends à te présenter en allemand, puis prépare un cours pour travailler hors ligne. La démarche est la même pour l’anglais et le français. Les exemples utilisent un fichier temporaire pour préserver tes propres résultats.
+Dans cet exemple, tu apprends à te présenter en allemand, puis tu prépares un cours pour travailler hors ligne. La démarche est la même pour l’anglais et le français. Les exemples utilisent un fichier temporaire afin de préserver tes résultats.
 
 ## Choisir un cours
 
@@ -58,7 +58,7 @@ table(catalogue$lang)
 head(subset(catalogue, lang == "de", select = c(course, label)), 5)
 ```
 
-Chaque langue propose cinq cours du CECRL de A1 à C1, six cours G + M pour les classes 5 à 10 et neuf cours E pour les classes 5 à 13. Chaque cours comprend douze unités. Utilise les identifiants de la colonne `course` dans R. Les niveaux indiquent les objectifs pédagogiques et ne constituent pas une certification.
+Pour chaque langue, le catalogue propose cinq cours du CECRL de A1 à C1, six cours G + M pour les classes 5 à 10 et neuf cours E pour les classes 5 à 13. Chaque cours comprend douze unités. Dans R, utilise les identifiants de la colonne `course`. Les niveaux indiquent les objectifs pédagogiques et ne constituent pas une certification.
 
 ## Essayer la fiche illustrée
 
@@ -89,7 +89,7 @@ Lance l’application dans R et choisis **Allemand → A1 → Begrüßung und Na
 run_app(interface = "fr")
 ```
 
-Déplace le curseur **DE · FR · EN** pendant la saisie. Ton brouillon reste affiché. Le menu latéral permet de changer de langue étudiée. Au lancement suivant, `run_app()` reprend la langue de l’interface et l’activité enregistrées dans ton fichier de suivi.
+Utilise le curseur **DE · FR · EN** pour changer la langue de l’interface pendant la saisie. Ton brouillon reste visible. Choisis séparément la langue étudiée dans le menu latéral. Au démarrage suivant, `run_app()` reprend la langue de l’interface et l’activité enregistrées dans ton fichier de suivi.
 
 ## Emporter un cours hors ligne
 
@@ -101,7 +101,7 @@ stopifnot(identical(lesson("daf-a1", 1, db = file)$fields, unit$fields))
 unlink(file)
 ```
 
-Pour garder le fichier, remplace `tempfile()` par un nouveau nom de fichier et omets `unlink()`. Ouvre le cours avec `run_app(db = file)`. Sans identifiant de cours, `export_course()` enregistre tous les cours. Les textes et les illustrations sont inclus. Les liens PDF ouvrent les sites d’origine en ligne.
+Pour conserver une copie, remplace `tempfile()` par un nouveau nom de fichier et omets `unlink()`. Ouvre le cours avec `run_app(db = file)`. Pour enregistrer tous les cours, omets l’identifiant du cours dans `export_course()`. Le fichier contient les textes et les illustrations. Les liens PDF ouvrent les sites d’origine en ligne.
 
 ## Prévoir une révision
 
@@ -113,11 +113,11 @@ nrow(practice_history(progress = record))
 unlink(record)
 ```
 
-Un fichier neuf ne contient aucun essai. Les brouillons sont enregistrés séparément. Une unité est terminée quand tu as validé tous les champs **Exercices** et **Production**. Le **Programme** donne la priorité aux révisions prévues et aux tâches en cours. L’activité la moins réussie détermine le délai de révision de un, trois ou sept jours. `progress_path()` indique où se trouve ton fichier personnel. Il contient tes réponses et doit rester privé.
+Un nouveau fichier de suivi ne contient aucun essai. Les brouillons sont enregistrés séparément. Une unité est terminée lorsque tu as validé tous les champs des sections **Exercices** et **Production**. Le **Programme** donne la priorité aux révisions prévues et aux tâches en cours. L’activité ayant obtenu le score le plus faible détermine le délai avant la prochaine révision, soit un, trois ou sept jours. La fonction `progress_path()` indique l’emplacement de ton fichier personnel. Il contient tes réponses et doit rester privé.
 
 ## Avis facultatif sur les réponses écrites et orales
 
-Lance Ollama en local et installe `ollamar` dans R. Dans **Modèles locaux**, vérifie la mémoire et les capacités du processeur avant de télécharger un modèle compatible. Le processeur graphique est facultatif. Vérifie le verbe de l’exemple avec le corrigé même si le modèle accepte la réponse.
+Lance Ollama en local et installe `ollamar` dans R. Avant de télécharger un modèle compatible, vérifie la mémoire et les capacités du processeur dans **Modèles locaux**. Le processeur graphique est facultatif. Compare le verbe de l’exemple avec le corrigé, même si le modèle accepte la réponse.
 
 ```{r, eval=FALSE}
 local_status()
@@ -126,6 +126,6 @@ review_answer("Stelle dich kurz vor.", "Ich kommen aus Basel.",
 learning_advice("daf-a1", feedback_language = "fr")
 ```
 
-Avec `whisper-cli` et un modèle multilingue indiqué dans `BOULINGUA_WHISPER_MODEL`, enregistre jusqu’à 60 secondes. Vérifie la transcription avant de demander une correction. Le modèle analyse le texte et ne peut pas évaluer la prononciation. Les conseils et les scores servent à s’entraîner. Le programme de trois séances repose sur un résumé du cours sans réponses individuelles.
+Avec `whisper-cli` et un modèle multilingue indiqué dans `BOULINGUA_WHISPER_MODEL`, tu peux enregistrer jusqu’à 60 secondes. Vérifie la transcription avant de demander une correction. Le modèle analyse le texte et ne peut pas évaluer la prononciation. Les conseils et les scores servent à l’entraînement. Le programme de trois séances repose sur un résumé du cours qui exclut les réponses individuelles.
 
 [S. Le Boulanger · Boulingua](https://boulingua.github.io/website/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

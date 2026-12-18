@@ -47,7 +47,7 @@ html:not([data-bs-theme]) pre {padding:1em;overflow:auto}
 }
 </style>
 
-Practise introducing yourself in German, then prepare a course for offline study. The same steps work for English and French. The examples use a temporary progress file so you can run them without changing your own record.
+In this example, you practise introducing yourself in German and prepare a course for offline study. The procedure is the same for English and French. The examples use a temporary progress file, leaving your own record unchanged.
 
 ## Choose a course
 
@@ -58,7 +58,7 @@ table(catalogue$lang)
 head(subset(catalogue, lang == "de", select = c(course, label)), 5)
 ```
 
-Each language has five CEFR courses from A1 to C1, six G + M courses for years 5–10 and nine E courses for years 5–13. Each course has twelve units. Use the identifiers in `course` when working in R. The level labels describe teaching goals. They do not certify proficiency.
+For each language, the catalogue lists five CEFR courses from A1 to C1, six G + M courses for years 5–10 and nine E courses for years 5–13. Each course comprises twelve units. In R, use the identifiers in the `course` column. The levels indicate teaching objectives and do not certify proficiency.
 
 ## Try the illustrated worksheet
 
@@ -89,7 +89,7 @@ In R, start the app and choose **German → A1 → Begrüßung und Name**. Selec
 run_app(interface = "en")
 ```
 
-Move the **DE · FR · EN** slider while editing. Your draft stays on the page. The language menu in the sidebar selects the course. On later visits, `run_app()` remembers the last slider choice and activity saved in the progress file.
+Use the **DE · FR · EN** slider to change the interface language while editing. Your draft remains visible. Select the course language separately in the sidebar. On subsequent visits, `run_app()` restores the last slider setting and activity saved in the progress file.
 
 ## Take one course offline
 
@@ -101,7 +101,7 @@ stopifnot(identical(lesson("daf-a1", 1, db = file)$fields, unit$fields))
 unlink(file)
 ```
 
-For a permanent copy, replace `tempfile()` with a new file name and omit `unlink()`. Pass the file to `run_app(db = file)`. Omit the course identifier from `export_course()` to save all courses. Illustrations and texts travel with the database. PDF links open the original course sites online.
+To retain a copy, replace `tempfile()` with a new file name and omit `unlink()`. Open the saved file with `run_app(db = file)`. To save all courses, omit the course identifier from `export_course()`. The database includes the illustrations and texts. PDF links open the original course sites online.
 
 ## Plan a review
 
@@ -113,11 +113,11 @@ nrow(practice_history(progress = record))
 unlink(record)
 ```
 
-A new record has zero attempts. Drafts are saved separately. A unit is complete once you submit every **Practise** and **Apply** field. **Study plan** prioritises due reviews and unfinished work. The weakest scored activity sets a review interval of one, three or seven days. Use `progress_path()` to locate your own file. Keep this file private, as it includes your answers.
+A new progress file contains no attempts. Drafts are stored separately. A unit is complete once you submit every field in **Practise** and **Apply**. The **Study plan** gives priority to reviews that are due and work that remains incomplete. The activity with the lowest score determines whether the next review is due in one, three or seven days. Use `progress_path()` to locate your file. It contains your answers and should remain private.
 
 ## Optional spoken and written feedback
 
-Start Ollama locally and install `ollamar` in R. Open **Local models**. Check the estimated RAM and CPU budget before downloading a compatible model. GPU use is optional. Verify the verb in the sample below against the answer guide even if the model accepts it.
+Start Ollama locally and install `ollamar` in R. In **Local models**, check the estimated RAM and CPU requirements before downloading a compatible model. A GPU is optional. Compare the verb in the example with the answer guide even if the model accepts the response.
 
 ```{r, eval=FALSE}
 local_status()
@@ -126,6 +126,6 @@ review_answer("Stelle dich kurz vor.", "Ich kommen aus Basel.",
 learning_advice("daf-a1", feedback_language = "en")
 ```
 
-With `whisper-cli` and a multilingual model configured in `BOULINGUA_WHISPER_MODEL`, record up to 60 seconds. Check the transcript before requesting feedback. The model reviews the text and cannot judge pronunciation. Its suggestions and scores are practice aids. The three-session plan uses a course summary without individual answers.
+With `whisper-cli` and a multilingual model specified in `BOULINGUA_WHISPER_MODEL`, you can record up to 60 seconds. Check the transcript before requesting feedback. The model assesses the text and cannot evaluate pronunciation. Its suggestions and scores are intended for practice. The plan for three sessions uses a course summary that excludes individual answers.
 
 [S. Le Boulanger · Boulingua](https://boulingua.github.io/website/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

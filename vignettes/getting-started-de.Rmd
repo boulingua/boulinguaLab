@@ -47,7 +47,7 @@ html:not([data-bs-theme]) pre {padding:1em;overflow:auto}
 }
 </style>
 
-Übe, dich auf Deutsch vorzustellen, und speichere einen Kurs für unterwegs. Für Englisch und Französisch gehst du genauso vor. Die Beispiele verwenden eine temporäre Lerndatei. Dein eigener Lernstand bleibt erhalten.
+In diesem Beispiel übst du, dich auf Deutsch vorzustellen. Anschließend speicherst du einen Kurs für die Arbeit ohne Internetverbindung. Für Englisch und Französisch gehst du genauso vor. Die Beispiele verwenden eine temporäre Lerndatei. Dein eigener Lernstand bleibt erhalten.
 
 ## Kurs auswählen
 
@@ -58,7 +58,7 @@ table(catalogue$lang)
 head(subset(catalogue, lang == "de", select = c(course, label)), 5)
 ```
 
-Jede Sprache umfasst fünf GER-Kurse von A1 bis C1, sechs G+M-Kurse für die Klassen 5–10 und neun E-Kurse für die Klassen 5–13. Jeder Kurs hat zwölf Einheiten. Die Spalte `course` enthält die Kennungen für R. Die Einstufungen beschreiben Lernziele und dienen nicht als Sprachnachweis.
+Für jede Sprache bietet der Katalog fünf GER-Kurse von A1 bis C1, sechs G+M-Kurse für die Klassen 5–10 und neun E-Kurse für die Klassen 5–13. Jeder Kurs umfasst zwölf Einheiten. In R verwendest du die Kennungen aus der Spalte `course`. Die Einstufungen beschreiben die Lernziele und dienen nicht als Sprachnachweis.
 
 ## Das bebilderte Arbeitsblatt ausprobieren
 
@@ -89,7 +89,7 @@ Starte die App in R und wähle **Deutsch → A1 → Begrüßung und Name**. Unte
 run_app(interface = "de")
 ```
 
-Bewege den Regler **DE · FR · EN** während der Eingabe. Dein Entwurf bleibt sichtbar. Die Kurssprache wählst du unabhängig davon in der Seitenleiste. Beim nächsten Start mit `run_app()` übernimmt die App die letzte Reglerstellung und Aufgabe aus der Lerndatei.
+Über den Regler **DE · FR · EN** kannst du während der Eingabe die Sprache der Benutzeroberfläche ändern. Dein Entwurf bleibt sichtbar. Die Kurssprache wählst du unabhängig davon in der Seitenleiste. Beim nächsten Start mit `run_app()` übernimmt die App die zuletzt gespeicherte Reglerstellung und Aufgabe aus der Lerndatei.
 
 ## Einen Kurs offline mitnehmen
 
@@ -101,7 +101,7 @@ stopifnot(identical(lesson("daf-a1", 1, db = file)$fields, unit$fields))
 unlink(file)
 ```
 
-Für eine dauerhafte Kopie ersetze `tempfile()` durch einen neuen Dateinamen und lasse `unlink()` weg. Mit `run_app(db = file)` öffnest du den Kurs. Ohne Kurskennung speichert `export_course()` alle Kurse. Zeichnungen und Texte sind enthalten. Die PDF-Links führen online zu den Originalseiten.
+Um eine dauerhafte Kopie anzulegen, ersetze `tempfile()` durch einen neuen Dateinamen und lasse `unlink()` weg. Mit `run_app(db = file)` öffnest du den Kurs. Ohne Kurskennung speichert `export_course()` alle Kurse. Die Datei enthält die Zeichnungen und Texte. Die PDF-Links führen online zu den Originalseiten.
 
 ## Eine Wiederholung planen
 
@@ -113,11 +113,11 @@ nrow(practice_history(progress = record))
 unlink(record)
 ```
 
-Eine neue Lerndatei enthält keine Versuche. Entwürfe werden getrennt gespeichert. Eine Einheit ist abgeschlossen, wenn du alle Felder unter **Üben** und **Anwenden** abgegeben hast. Im **Lernplan** stehen fällige Wiederholungen und offene Aufgaben oben. Die schwächste bewertete Aktivität bestimmt den Abstand von einem, drei oder sieben Tagen. `progress_path()` zeigt den Pfad zu deiner persönlichen Datei. Sie enthält deine Antworten und sollte privat bleiben.
+Eine neue Lerndatei enthält keine Versuche. Entwürfe werden getrennt gespeichert. Eine Einheit ist abgeschlossen, sobald du alle Felder unter **Üben** und **Anwenden** abgegeben hast. Im **Lernplan** stehen fällige Wiederholungen und offene Aufgaben an erster Stelle. Die Aktivität mit der niedrigsten Bewertung bestimmt, ob die nächste Wiederholung nach einem, drei oder sieben Tagen ansteht. Mit `progress_path()` findest du deine persönliche Lerndatei. Sie enthält deine Antworten und sollte privat bleiben.
 
 ## Freiwillige Rückmeldung zu Text und Sprache
 
-Starte Ollama lokal und installiere `ollamar` in R. Prüfe unter **Lokale Modelle** Arbeitsspeicher und Prozessorkapazität, bevor du ein passendes Modell lädst. Die GPU ist optional. Vergleiche das Verb im Beispiel mit den Lösungshinweisen, auch wenn das Modell die Antwort akzeptiert.
+Starte Ollama lokal und installiere `ollamar` in R. Prüfe vor dem Herunterladen eines passenden Modells unter **Lokale Modelle** den Arbeitsspeicher und die Prozessorkapazität. Die GPU ist optional. Vergleiche das Verb im Beispiel mit den Lösungshinweisen, auch wenn das Modell die Antwort akzeptiert.
 
 ```{r, eval=FALSE}
 local_status()
@@ -126,6 +126,6 @@ review_answer("Stelle dich kurz vor.", "Ich kommen aus Basel.",
 learning_advice("daf-a1", feedback_language = "de")
 ```
 
-Mit `whisper-cli` und einem mehrsprachigen Modell unter `BOULINGUA_WHISPER_MODEL` kannst du bis zu 60 Sekunden aufnehmen. Prüfe das Transkript vor der Korrektur. Das Modell bewertet den Text und kann die Aussprache nicht beurteilen. Rückmeldungen und Punktwerte sind Übungshilfen. Der Vorschlag für drei Termine verwendet eine Kurszusammenfassung ohne Einzelantworten.
+Mit `whisper-cli` und einem über `BOULINGUA_WHISPER_MODEL` angegebenen mehrsprachigen Modell kannst du bis zu 60 Sekunden aufnehmen. Prüfe das Transkript vor der Korrektur. Das Modell bewertet den Text und kann die Aussprache nicht beurteilen. Rückmeldungen und Punktwerte dienen als Übungshilfen. Der Vorschlag für drei Termine beruht auf einer Kurszusammenfassung ohne Einzelantworten.
 
 [S. Le Boulanger · Boulingua](https://boulingua.github.io/website/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
