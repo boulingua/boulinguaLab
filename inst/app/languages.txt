@@ -1,4 +1,6 @@
 id|de|en|fr
+edition|Alle 20 Kurse dieser Sprache laden ↓|Download this language (20 courses) ↓|Télécharger les 20 cours de cette langue ↓
+practiceNote|Offene Übungsfassung mit deutschen Aufgaben. Sprachprüfung und Unterrichtserprobung stehen aus.|Open practice edition with German instructions. Language and classroom review pending.|Version d’entraînement avec consignes en allemand. Révision linguistique et essai en classe à venir.
 interface|Oberfläche|Interface|Interface
 codeDe|Deutsch|German|Allemand
 codeEn|Englisch|English|Anglais
@@ -158,3 +160,6 @@ loading|Ollama lädt das Modell …|Ollama is downloading the model…|Ollama t�
 installed|Modell installiert.|Model installed.|Modèle installé.
 badCourse|Kursauswahl prüfen.|Check the selected course.|Vérifie le cours choisi.
 goal|Ziel|Goal|Objectif
+readLocal|Mit Gerätestimme vorlesen|Read with device voice|Lire avec la voix de l’appareil
+stopReading|Vorlesen beenden|Stop reading|Arrêter la lecture
+readError|Die lokale Stimme konnte den Text nicht vorlesen.|The local voice could not read this text.|La voix locale n’a pas pu lire ce texte.

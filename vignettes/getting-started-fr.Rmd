@@ -129,3 +129,9 @@ learning_advice("daf-a1", feedback_language = "fr")
 Avec `whisper-cli` et un modèle multilingue indiqué dans `BOULINGUA_WHISPER_MODEL`, tu peux enregistrer jusqu’à 60 secondes. Vérifie la transcription avant de demander une correction. Le modèle analyse le texte et ne peut pas évaluer la prononciation. Les conseils et les scores servent à l’entraînement. Le programme de trois séances repose sur un résumé du cours qui exclut les réponses individuelles.
 
 [S. Le Boulanger · Boulingua](https://boulingua.github.io/website/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+## Ajouter une édition d’entraînement
+
+Installez la version de la branche principale. Consultez la liste avec practice_editions(). Pour l’espagnol, utilisez une fois download_practice("ele", "ele.sqlite"), puis lancez run_app(db = "ele.sqlite") même hors ligne. Les consignes sont en allemand. La révision linguistique et les essais en classe restent à faire.
+
+Dans l’étape de lecture, **Lire avec la voix de l’appareil** apparaît si le navigateur signale une voix locale compatible. Seul le texte est lu. La prononciation de synthèse peut varier. Ces éditions ne contiennent pas d’enregistrements validés.

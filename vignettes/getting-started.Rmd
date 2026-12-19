@@ -129,3 +129,9 @@ learning_advice("daf-a1", feedback_language = "en")
 With `whisper-cli` and a multilingual model specified in `BOULINGUA_WHISPER_MODEL`, you can record up to 60 seconds. Check the transcript before requesting feedback. The model assesses the text and cannot evaluate pronunciation. Its suggestions and scores are intended for practice. The plan for three sessions uses a course summary that excludes individual answers.
 
 [S. Le Boulanger · Boulingua](https://boulingua.github.io/website/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+## Add a practice edition
+
+Use the version from the main branch. Choose a language with practice_editions(). For Spanish, save the file once with download_practice("ele", "ele.sqlite"). Open it offline with run_app(db = "ele.sqlite"). The exercises have German instructions and await review.
+
+In the reading step, **Read with device voice** appears when the browser reports a matching local voice. It reads the passage only. Computer pronunciation may vary. These editions do not include reviewed recordings.

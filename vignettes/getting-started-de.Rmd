@@ -129,3 +129,9 @@ learning_advice("daf-a1", feedback_language = "de")
 Mit `whisper-cli` und einem über `BOULINGUA_WHISPER_MODEL` angegebenen mehrsprachigen Modell kannst du bis zu 60 Sekunden aufnehmen. Prüfe das Transkript vor der Korrektur. Das Modell bewertet den Text und kann die Aussprache nicht beurteilen. Rückmeldungen und Punktwerte dienen als Übungshilfen. Der Vorschlag für drei Termine beruht auf einer Kurszusammenfassung ohne Einzelantworten.
 
 [S. Le Boulanger · Boulingua](https://boulingua.github.io/website/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+## Eine Übungsfassung hinzufügen
+
+Verwende den Stand des Hauptzweigs. Die Funktion practice_editions() zeigt die Sprachen. Lade Spanisch einmalig mit download_practice("ele", "ele.sqlite") und öffne die Datei auch offline mit run_app(db = "ele.sqlite"). Die Aufgaben sind auf Deutsch. Sprachprüfung und Unterrichtserprobung stehen aus.
+
+Im Leseschritt erscheint **Mit Gerätestimme vorlesen**, wenn der Browser eine passende lokale Stimme meldet. Sie liest nur den Lesetext vor. Die Aussprache kann abweichen. Geprüfte Aufnahmen sind in diesen Ausgaben noch nicht enthalten.

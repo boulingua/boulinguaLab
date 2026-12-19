@@ -27,7 +27,7 @@ articles:
     contents: [getting-started, getting-started-de, getting-started-fr]
 reference:
   - title: Study a course
-    contents: [run_app, courses, export_course]
+    contents: [run_app, courses, export_course, practice_editions]
   - title: Review progress
     contents: [practice_history, progress_path]
   - title: Local feedback and speech

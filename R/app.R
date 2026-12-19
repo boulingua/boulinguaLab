@@ -110,8 +110,14 @@ app_server <- function(catalog, progress, db = NULL, interface = NULL) {
     output$pack <- shiny::downloadHandler(
       filename = function() paste0(course(), ".sqlite"),
       content = function(file) unpack_course(course(), file), contentType = "application/vnd.sqlite3")
-    output$all <- shiny::downloadHandler(filename = "boulingua.sqlite",
-      content = function(file) unpack_course("boulingua", file), contentType = "application/vnd.sqlite3")
+    extra <- !catalog$courses$lang[1] %in% interfaces
+    output$all <- shiny::downloadHandler(
+      filename = if (extra) paste0(sub("-.*", "", course()), ".sqlite") else "boulingua.sqlite",
+      content = function(file) {
+        if (!extra) return(unpack_course("boulingua", file))
+        path <- catalog_path(db)
+        if (!file.copy(path, file, overwrite = FALSE)) stop("Cannot copy course edition.")
+      }, contentType = "application/vnd.sqlite3")
 
     output$page <- shiny::renderUI({
       v <- version()
@@ -135,7 +141,7 @@ app_server <- function(catalog, progress, db = NULL, interface = NULL) {
           side_view(catalog, course(), state$unit, p, ui),
           tags$main(id = "content", tabindex = "-1", switch(state$view,
             learn = unit_view(current(), state$phase, fields(), h, p, selection()$lang,
-                              state$speech, nzchar(state$model), ui, state$rating),
+                              state$speech && !extra, nzchar(state$model), ui, state$rating),
             plan = plan_view(p, h, state$model, advice, ui),
             settings = settings_view(state$status, state$gpu, state$model, ui)))),
         tags$footer("Boulingua \u00b7 S. Le Boulanger \u00b7 ", link("CC BY-SA 4.0",
@@ -231,7 +237,7 @@ app_server <- function(catalog, progress, db = NULL, interface = NULL) {
           }))
       } else if (act == "speech") {
         if (!value %in% f$field[f$kind %in% c("note", "answer")] ||
-            !state$speech || nchar(ev$audio) > 2570000L) stop("Aufnahme pr\u00fcfen.")
+            extra || !state$speech || nchar(ev$audio) > 2570000L) stop("Aufnahme pr\u00fcfen.")
         state$wav <- tempfile(fileext = ".wav")
         writeBin(base64enc::base64decode(ev$audio), state$wav)
         return(start("speech", list(wav = state$wav, lang = selection()$lang),
@@ -287,8 +293,8 @@ app_server <- function(catalog, progress, db = NULL, interface = NULL) {
 
 #' Launch the local Boulingua study application
 #'
-#' @param db Optional unmodified 0.1.0, 0.2.0 or 0.3.0 SQLite export. Its checksum
-#'   selects the corresponding illustrated course snapshot in the package.
+#' @param db Optional unmodified course export (0.1.0 through 0.3.0) or
+#'   a file listed by [practice_editions()]. Only known checksums are accepted.
 #' @param progress Path to a separate private learning record.
 #' @param interface Optional initial interface language, "en", "de" or "fr".
 #'   With NULL the last slider choice for the progress file is used, or English
@@ -302,6 +308,7 @@ app_server <- function(catalog, progress, db = NULL, interface = NULL) {
 run_app <- function(db = NULL, progress = progress_path(), port = NULL,
                     launch.browser = interactive(), interface = NULL) {
   if (!is.null(interface)) messages(interface)
+  if (!is.null(db)) db <- catalog_path(db)
   data <- read_catalog(db)
   app <- shiny::shinyApp(ui = app_ui(), server = app_server(data, progress, db, interface))
   shiny::runApp(app, host = "127.0.0.1", port = port, launch.browser = launch.browser)

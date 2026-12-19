@@ -1,10 +1,11 @@
 Package: boulinguaLab
 Title: Practise Languages with Offline Boulingua Courses
-Version: 0.3.0
+Version: 0.3.0.9000
 Authors@R: c(person("R.", "Heller", email = "58561665+r-heller@users.noreply.github.com",
     role = c("aut", "cre")), person("S.", "Le Boulanger", role = c("ctb", "cph"),
     comment = "Original Boulingua teaching materials"))
-Description: Study German, English and French in a local 'Shiny' application.
+Description: Study German, English and French in a local 'Shiny' application
+    with optional reading and writing practice in fifteen other languages.
     Provides read-only course databases, interactive worksheets, learner
     records, practice schedules, and optional local feedback with 'Ollama'
     and transcription with 'whisper.cpp'. No account is required.

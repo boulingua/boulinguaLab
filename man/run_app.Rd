@@ -13,8 +13,8 @@ run_app(
 )
 }
 \arguments{
-\item{db}{Optional unmodified 0.1.0, 0.2.0 or 0.3.0 SQLite export. Its checksum
-selects the corresponding illustrated course snapshot in the package.}
+\item{db}{Optional unmodified course export (0.1.0 through 0.3.0) or
+a file listed by [practice_editions()]. Only known checksums are accepted.}
 
 \item{progress}{Path to a separate private learning record.}
 
