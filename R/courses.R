@@ -56,11 +56,21 @@ catalog_path <- function(db = NULL) {
   if (!is.null(db)) {
     stopifnot(is.character(db), length(db) == 1L, file.exists(db), !dir.exists(db))
     known <- c(current, hashes("SHA256SUMS-0.2.0"), hashes("SHA256SUMS-0.1.0"))
-    id <- names(known)[match(digest::digest(file = db, algo = "sha256"), known)]
+    checksum <- digest::digest(file = db, algo = "sha256")
+    if (checksum %in% practice_editions()$sha256) {
+      current <- c(current, practice = checksum)
+      id <- "practice"
+    } else {
+      id <- names(known)[match(checksum, known)]
+    }
     if (is.na(id)) stop("Select an unmodified course database.")
   }
   path <- file.path(tempdir(), paste0("boulingua-", current[[id]], ".sqlite"))
-  if (!file.exists(path)) unpack_course(id, path)
+  if (!file.exists(path)) {
+    if (id == "practice") {
+      if (!file.copy(db, path, overwrite = FALSE)) stop("Cannot copy course edition.")
+    } else unpack_course(id, path)
+  }
   if (digest::digest(file = path, algo = "sha256") != current[[id]] ||
       any(file.exists(paste0(path, c("-wal", "-shm", "-journal"))))) {
     stop("Corrupt local course copy.")
@@ -81,8 +91,8 @@ read_catalog <- function(db = NULL) {
 
 #' Inspect lessons and digital worksheet fields
 #'
-#' @param db Optional unmodified 0.1.0, 0.2.0 or 0.3.0 export. Its checksum selects
-#'   the corresponding illustrated course snapshot in the package.
+#' @param db Optional unmodified course export (0.1.0 through 0.3.0) or
+#'   a file listed by [practice_editions()]. Only known checksums are accepted.
 #' @param course Course identifier.
 #' @param number Unit number, from 1 to 12.
 #' @return A course data frame or a list of unit metadata, steps and form fields.

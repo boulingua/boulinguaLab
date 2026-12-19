@@ -58,13 +58,15 @@ side_view <- function(catalog, course, unit, plan, ui) {
   lang <- c$lang[c$course == course]
   one <- !duplicated(c$lang)
   choices <- c[c$lang == lang, ]
+  labels <- unname(c(de = ui$codeDe, fr = ui$codeFr, en = ui$codeEn)[c$lang[one]])
+  labels[is.na(labels)] <- c$language[one][is.na(labels)]
   ordered <- plan[order(plan$number), ]
   done <- sum(plan$completed)
   tags$aside(
     tags$div(class = "chooser",
       tags$label('for' = "lang", ui$courseLang),
       tags$select(id = "lang", 'data-change' = "language",
-                  options_for(c$lang[one], unname(c(de = ui$codeDe, fr = ui$codeFr, en = ui$codeEn)[c$lang[one]]), lang)),
+                  options_for(c$lang[one], labels, lang)),
       tags$label('for' = "course", ui$course),
       tags$select(id = "course", 'data-change' = "course",
                   options_for(choices$course, sub("^Klasse", ui$grade, choices$label), course))),
@@ -79,8 +81,8 @@ side_view <- function(catalog, course, unit, plan, ui) {
               'aria-current' = if (row$unit == unit) "step")
       })),
     tags$div(class = "downloads",
-      shiny::downloadLink("pack", ui$download),
-      shiny::downloadLink("all", ui$all)))
+      if (lang %in% interfaces) shiny::downloadLink("pack", ui$download),
+      shiny::downloadLink("all", if (lang %in% interfaces) ui$all else ui$edition)))
 }
 
 field_view <- function(f, history, speech, model, ui = messages("en")) {
@@ -94,17 +96,18 @@ field_view <- function(f, history, speech, model, ui = messages("en")) {
   }
   short <- f$kind %in% c("word", "recall")
   answer <- if (short) {
-    tags$input(id = id, type = "text", 'data-field' = f$field, maxlength = "500", value = f$answer,
+    tags$input(id = id, dir = "auto", type = "text", 'data-field' = f$field, maxlength = "500", value = f$answer,
                autocomplete = "off", spellcheck = "false")
   } else {
-    tags$textarea(id = id, rows = if (f$kind == "note") 3 else 5, maxlength = "5000",
+    tags$textarea(id = id, dir = "auto", rows = if (f$kind == "note") 3 else 5, maxlength = "5000",
                   'data-field' = f$field, 'data-spoken' = if (f$spoken) "1" else "0",
+                  autocomplete = "off", spellcheck = "false",
                   placeholder = ui$write, f$answer)
   }
   feedback <- sub[nzchar(sub$feedback), ]
   tags$section(class = if (short) "field short" else "field",
     if (f$phase == "practise") prose(f$prompt),
-    tags$label('for' = id, if (f$phase == "practise") paste(ui$answer, f$position) else if (short) f$prompt else built_in(f$prompt, ui)),
+    tags$label('for' = id, dir = 'auto', if (f$phase == "practise") paste(ui$answer, f$position) else if (short) f$prompt else built_in(f$prompt, ui)),
     answer,
     if (!short) tags$div(class = "field-tools",
       if (speech) tags$button(type = "button", 'data-mic' = f$field, ui$speak),
@@ -118,6 +121,34 @@ field_view <- function(f, history, speech, model, ui = messages("en")) {
       else ui$submitted))
 }
 
+# The optional editions alternate passages in the target language with
+# instructions in German. Only the opening passage is read aloud.
+practice_text <- function(text, lang, exam = FALSE, ui = NULL) {
+  parts <- strsplit(text, "\n\n", fixed = TRUE)[[1]]
+  markers <- if (exam) "## Lesetext" else c("**Aus dem Text**", "### Sprachhilfe")
+  target <- match(markers, parts) + 1L
+  if (!exam) target <- c(1L, target)
+  stopifnot(!anyNA(target), all(target <= length(parts)))
+  segments <- list()
+  start <- 1L
+  for (i in target) {
+    if (i > start) segments <- c(segments, list(prose(paste(parts[start:(i - 1L)], collapse = "\n\n"))))
+    passage <- tags$div(class = "prose passage", lang = lang,
+                        dir = if (lang %in% c("ar", "fa")) "rtl" else "ltr", tags$p(parts[i]))
+    segments <- c(segments, list(passage))
+    if (i == 1L && !is.null(ui) && !exam) {
+      segments <- c(segments, list(tags$button(type = "button", id = "read-passage",
+        hidden = NA, 'data-start' = ui$readLocal,
+        'data-stop' = ui$stopReading, 'data-error' = ui$readError, ui$readLocal)))
+    }
+    start <- i + 1L
+  }
+  if (start <= length(parts)) {
+    segments <- c(segments, list(prose(paste(parts[start:length(parts)], collapse = "\n\n"))))
+  }
+  tags$div(lang = "de", segments)
+}
+
 unit_view <- function(data, phase, fields, h, plan, lang, speech, model,
                       ui = messages("en"), rating = "") {
   labels <- activity_names(ui)
@@ -127,9 +158,11 @@ unit_view <- function(data, phase, fields, h, plan, lang, speech, model,
   progress <- plan[plan$unit == info$unit, ]
   can_review <- phase %in% c("practise", "apply", "exam", "words")
   tags$article(
+    if (!lang %in% interfaces) tags$div(class = "hint",
+      ui$practiceNote, tags$details(tags$summary(ui$editionSources), tags$p(ui$editionMethod))),
     tags$div(class = "mast",
       tags$div(tags$div(class = "kicker", paste(ui$unit, info$number, "\u00b7", info$level)),
-        tags$h1(lang = lang, info$title),
+        tags$h1(lang = if (lang %in% interfaces) lang else "de", info$title),
         tags$div(class = "links", link(ui$worksheet, info$worksheet),
           link(ui$slides, info$slides), link(ui$coursePage, info$website))),
       drawing(info, lang, ui)),
@@ -145,9 +178,15 @@ unit_view <- function(data, phase, fields, h, plan, lang, speech, model,
         link(ui$original, info$exam_site), " ",
         if (nzchar(info$exam_pdf)) link(ui$examPdf, info$exam_pdf)),
       if (phase %in% c("practise", "apply", "words")) tags$details(
-        tags$summary(ui$lookup), prose(info$reading)),
-      tags$div(lang = if (!phase %in% c("words", "recall")) lang,
-               step_view(lesson_text(steps$body[pos], phase, ui), steps$stimulus[pos])),
+        tags$summary(ui$lookup),
+        if (lang %in% interfaces) prose(info$reading) else practice_text(info$reading, lang)),
+      if (!lang %in% interfaces && phase %in% c("input", "exam")) {
+        practice_text(steps$body[pos], lang, phase == "exam", ui)
+      } else {
+        tags$div(lang = if (!phase %in% c("words", "recall")) {
+          if (lang %in% interfaces) lang else "de"
+        }, step_view(lesson_text(steps$body[pos], phase, ui), steps$stimulus[pos]))
+      },
       if (phase == "practise") tags$p(class = "hint",
         ui$parts),
       tags$div(class = "fields",

@@ -1,6 +1,13 @@
 # Run from the repository root with pkgload installed. Uses no personal data.
 pkgload::load_all(quiet = TRUE)
-catalog <- read_catalog()
+args <- commandArgs(trailingOnly = TRUE)
+stopifnot(length(args) <= 1L)
+catalog <- read_catalog(if (length(args)) args[1])
+if (length(args) && !catalog$courses$lang[1] %in% interfaces) {
+  stopifnot(nrow(catalog$courses) == 20L, nrow(catalog$units) == 240L,
+            nrow(catalog$steps) == 1920L, all(table(catalog$units$course) == 12L),
+            !anyDuplicated(catalog$fields$field), all(nzchar(catalog$fields$prompt)))
+}
 con <- open_record(":memory:")
 checked <- 0L
 for (course in catalog$courses$course) {
@@ -22,6 +29,13 @@ for (course in catalog$courses$course) {
                 length(gregexpr("data-field=", html, fixed = TRUE)[[1]]) == nrow(f),
                 grepl("data-field=", html, fixed = TRUE),
                 !grepl("-teacher.pdf|<script|<iframe|onerror=|javascript:", html, ignore.case = TRUE))
+      if (!language %in% interfaces) {
+        stopifnot(grepl('id="read-passage"', html, fixed = TRUE) == (phase == "input"))
+        if (phase %in% c("input", "exam")) {
+          direction <- if (language %in% c("ar", "fa")) "rtl" else "ltr"
+          stopifnot(grepl(sprintf('lang="%s" dir="%s"', language, direction), html, fixed = TRUE))
+        }
+      }
       if (phase %in% c("practise", "apply")) {
         empty$answer <- paste("Test", f$position)
         submit(con, empty)

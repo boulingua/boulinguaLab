@@ -1,4 +1,8 @@
 id|de|en|fr
+edition|Alle 20 Kurse dieser Sprache laden ↓|Download this language (20 courses) ↓|Télécharger les 20 cours de cette langue ↓
+practiceNote|Offene Übungsfassung mit deutschen Aufgaben. Sprachprüfung und Unterrichtserprobung stehen aus.|Open practice edition with German instructions. Language and classroom review pending.|Version d’entraînement avec consignes en allemand. Révision linguistique et essai en classe à venir.
+editionSources|Herkunft und Prüfung|Sources and review|Origine et vérification
+editionMethod|DaF, EFL und FLE sind redaktionell geprüft. Die 15 weiteren Sprachfassungen übertragen Situationen und Aufgaben aus diesen Kursen mithilfe maschineller Übersetzung und lokal betriebener Sprachmodelle. Das Vorgehen orientiert sich an der bei CTTIR beschriebenen Arbeitsweise, die auch den KISSKI-Dienst der GWDG umfasst.|DaF, EFL and FLE have been editorially reviewed. The 15 additional editions adapt situations and exercises from those courses using machine translation and locally hosted language models. The approach follows the workflow described by CTTIR, which also includes GWDG’s KISSKI service.|Les cours DaF, EFL et FLE ont fait l’objet d’une relecture éditoriale. Les 15 versions supplémentaires adaptent les situations et les exercices de ces cours à l’aide de la traduction automatique et de modèles de langue hébergés localement. La démarche s’inspire de celle décrite par CTTIR, qui inclut également le service KISSKI de la GWDG.
 interface|Oberfläche|Interface|Interface
 codeDe|Deutsch|German|Allemand
 codeEn|Englisch|English|Anglais
@@ -158,3 +162,6 @@ loading|Ollama lädt das Modell …|Ollama is downloading the model…|Ollama t�
 installed|Modell installiert.|Model installed.|Modèle installé.
 badCourse|Kursauswahl prüfen.|Check the selected course.|Vérifie le cours choisi.
 goal|Ziel|Goal|Objectif
+readLocal|Mit Gerätestimme vorlesen|Read with device voice|Lire avec la voix de l’appareil
+stopReading|Vorlesen beenden|Stop reading|Arrêter la lecture
+readError|Die lokale Stimme konnte den Text nicht vorlesen.|The local voice could not read this text.|La voix locale n’a pas pu lire ce texte.

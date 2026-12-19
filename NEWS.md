@@ -1,3 +1,9 @@
+# boulinguaLab development version
+
+* Fifteen downloadable practice editions expand the library by 300 courses. Use practice_editions() to choose a language and download_practice() to save a verified copy for offline use.
+* The app retains the bundled collection and existing learner records. Each additional edition opens in a separate session with its own course list.
+* In these editions, the reading step can play the passage with a matching local device voice. Arabic and Persian passages keep their right-to-left layout alongside German instructions.
+
 # boulinguaLab 0.3.0
 
 * Boulingua Lab brings together 60 courses, 720 illustrated units and 720 practice assessments. Each language covers A1 through C1, years 5–10 G + M and years 5–13 E.

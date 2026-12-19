@@ -7,7 +7,7 @@
 [![Course licence](https://img.shields.io/badge/materials-CC_BY--SA_4.0-green.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
 <!-- badges: end -->
 
-Practise **German, English or French** in a Shiny app that runs on your computer. Read a dialogue, fill in an illustrated worksheet and return to your last exercise the next time you open R. All 60 courses work offline after installation. No account is required.
+Practise **German, English or French** in a Shiny app that runs on your computer. Read a dialogue, fill in an illustrated worksheet and return to your last exercise the next time you open R. The 60 bundled courses work offline after installation. Download practice editions for 15 more languages separately. No account is required.
 
 [English guide](https://boulingua.github.io/boulinguaLab/articles/getting-started.html) · [Deutsche Anleitung](https://boulingua.github.io/boulinguaLab/articles/getting-started-de.html) · [Guide en français](https://boulingua.github.io/boulinguaLab/articles/getting-started-fr.html)
 
@@ -19,7 +19,7 @@ Use R 4.1 or later. Installation, linked originals and new model downloads need 
 
 ```r
 install.packages("remotes")
-remotes::install_github("boulingua/boulinguaLab@v0.3.0", upgrade = "never")
+remotes::install_github("boulingua/boulinguaLab@main", upgrade = "never")
 boulinguaLab::run_app()
 ```
 
@@ -29,7 +29,7 @@ Select **German → A1 → Begrüßung und Name**. In **Practise**, enter the fi
 
 ![The digital worksheet with a reference text, exercises and an editable answer field.](https://raw.githubusercontent.com/boulingua/boulinguaLab/main/docs/worksheet.png)
 
-## Course library
+## Included courses
 
 Each language offers five CEFR courses and two school tracks. Every course has twelve units. The same lessons appear on the linked teaching sites and in the package.
 
@@ -44,9 +44,39 @@ Each language offers five CEFR courses and two school tracks. Every course has t
 - **720 optional practice assessments** include tasks that may require a partner, a reader or the original website. Level and curriculum mappings are proposals. Teacher review remains necessary before using assessments for grading.
 - **Study plan** shows your next task, review dates and the latest 50 answers. Submit every Practise and Apply field to complete a unit. Drafts remain editable. `practice_history()` returns the full history for the selected catalogue.
 
-## Download or inspect the data
+## Fifteen more languages
 
-[All courses in one SQLite database](https://github.com/boulingua/boulinguaLab/releases/download/v0.3.0/boulingua.sqlite) · [Individual course downloads](https://github.com/boulingua/boulinguaLab/blob/main/docs/downloads.md) · [SHA-256 checksums](https://github.com/boulingua/boulinguaLab/releases/download/v0.3.0/SHA256SUMS)
+DaF, EFL and FLE have been editorially reviewed. The 15 additional editions
+adapt situations and exercises from those courses using machine translation
+and locally hosted language models. Their language review and classroom
+trials are still pending. The [course notes](https://boulingua.github.io/website/about/)
+describe the approach used by CTTIR, including the [KISSKI service at GWDG](https://kisski.gwdg.de/leistungen/2-02-llm-service/).
+
+The development version on GitHub adds 300 courses in 15 optional editions. Each download contains 20 courses, 240 units and 240 open practice assessments with German instructions. The Latin edition focuses on reading and translation. Recording is available only in the three bundled languages.
+
+In the reading step, **Read with device voice** appears when the browser reports a matching local voice. It reads the passage only. Computer pronunciation may vary. These editions do not include reviewed recordings.
+
+| Collection | Code | Collection | Code | Collection | Code |
+|---|---|---|---|---|---|
+| Arabic | afl | Greek | gfl | Persian | pfa |
+| Chinese | cfl | Italian | ils | Polish | pfl |
+| Dutch | nvt | Japanese | jfl | Portuguese | ple |
+| Latin | lle | Norwegian | nsf | Russian | rki |
+| Spanish | ele | Turkish | tfl | Ukrainian | ufl |
+
+Download one edition while connected. Keep its file to return to the course offline. The bundled catalogue, each additional edition and each single-course export remember their own last lesson and activity. Drafts and submitted work still follow the same exercise across files. The app checks the file against the edition shipped in the package. Learner records remain separate.
+
+~~~r
+library(boulinguaLab)
+practice_editions()
+download_practice("ele", "ele.sqlite")
+courses("ele.sqlite")
+run_app(db = "ele.sqlite", interface = "de")
+~~~
+
+## Download or inspect the bundled data
+
+[All 60 bundled courses in one SQLite database](https://github.com/boulingua/boulinguaLab/releases/download/v0.3.0/boulingua.sqlite) · [Individual course downloads](https://github.com/boulingua/boulinguaLab/blob/main/docs/downloads.md) · [SHA-256 checksums](https://github.com/boulingua/boulinguaLab/releases/download/v0.3.0/SHA256SUMS)
 
 ```r
 library(boulinguaLab)

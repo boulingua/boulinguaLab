@@ -178,3 +178,8 @@ footer{padding-block:26px}
   .top #saved{order:4;flex:0 0 100%;font-size:13px}
   .downloads{flex-wrap:wrap;gap:4px 14px}
 }
+
+.prose p, .prose li, .prose blockquote { unicode-bidi: plaintext; }
+.passage{font-size:1.13em;line-height:1.7;text-align:start}
+.passage[dir="rtl"]{font-family:system-ui,sans-serif}
+#read-passage{margin:0 0 1rem}

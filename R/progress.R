@@ -40,9 +40,18 @@ open_record <- function(path) {
   })
 }
 
-bookmark <- function(con, unit, phase) {
-  DBI::dbExecute(con, "INSERT OR REPLACE INTO bookmark VALUES ('last',?,?)",
-                 params = list(unit, phase))
+# Keep each catalogue's reading position in the existing bookmark table.
+# Older versions saved a single position in the "last" slot.
+bookmark_slot <- function(courses) {
+  if (nrow(courses) == 1L) return(paste0("course:", courses$course))
+  repos <- unique(courses$repo)
+  if (length(repos) == 1L) return(paste0("edition:", repos))
+  "library"
+}
+
+bookmark <- function(con, unit, phase, slot = "last") {
+  DBI::dbExecute(con, "INSERT OR REPLACE INTO bookmark VALUES (?,?,?)",
+                 params = list(slot, unit, phase))
 }
 
 fetch_drafts <- function(con, fields) {
@@ -112,7 +121,7 @@ history_rows <- function(con, catalog) {
 #' Study history and practice priorities
 #'
 #' @param progress Path of the learner's private database.
-#' @param db Optional unmodified 0.1.0, 0.2.0 or 0.3.0 course export.
+#' @param db Optional unmodified course export (0.1.0 through 0.3.0) or a file listed by [practice_editions()].
 #' @param course Course identifier.
 #' @param interface Language of built-in action labels and feedback in the
 #'   returned data. Stored answers and model suggestions keep their language.

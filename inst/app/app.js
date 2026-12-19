@@ -109,6 +109,64 @@
       notice(strings().mic);
     }
   }
+  // Optional reading aid. Only use the selected local voice, never a default
+  // or remote service. Learners' answers are outside the passage element.
+  let reading = null;
+  function localVoice(button) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    const lang = button.previousElementSibling.lang;
+    const preferred = {es:"es-es", pt:"pt-pt", zh:"zh-cn"}[lang];
+    return speechSynthesis.getVoices().find(v => {
+      const tag = v.lang.toLowerCase().replaceAll("_", "-");
+      return v.localService === true &&
+        (preferred ? tag === preferred : tag.split("-")[0] === lang);
+    });
+  }
+  function stopReading() {
+    if (!reading) return;
+    const button = reading.button;
+    reading = null;
+    speechSynthesis.cancel();
+    button.textContent = button.dataset.start;
+  }
+  function updateReader() {
+    const button = one("#read-passage");
+    if (reading && button !== reading.button) stopReading();
+    if (!button) return;
+    button.lang = one("#screen").lang;
+    button.hidden = !localVoice(button);
+    if (button.hidden) stopReading();
+  }
+  function readPassage(button) {
+    if (reading) return stopReading();
+    const voice = localVoice(button);
+    if (!voice) return updateReader();
+    const text = button.previousElementSibling.textContent.trim();
+    const parts = text.match(/[^。！？.!?؟]+[。！？.!?؟]*/gu) || [text];
+    function next() {
+      if (!parts.length) {
+        reading = null;
+        button.textContent = button.dataset.start;
+        return;
+      }
+      const sentence = new SpeechSynthesisUtterance(parts.shift().trim());
+      sentence.voice = voice;
+      sentence.lang = voice.lang;
+      sentence.rate = 0.9;
+      reading = {button, sentence};
+      sentence.onend = () => { if (reading?.sentence === sentence) next(); };
+      sentence.onerror = () => {
+        if (reading?.sentence !== sentence) return;
+        stopReading();
+        notice(button.dataset.error);
+      };
+      try { speechSynthesis.speak(sentence); } catch { sentence.onerror(); }
+    }
+    button.textContent = button.dataset.stop;
+    next();
+  }
+  window.speechSynthesis?.addEventListener("voiceschanged", updateReader);
+  window.addEventListener("pagehide", stopReading);
   window.addEventListener("beforeunload", e => {
     if (!pending) return;
     e.preventDefault();
@@ -120,6 +178,7 @@
   document.addEventListener("click", e => {
     const btn = e.target.closest("button");
     if (!btn) return;
+    if (btn.id === "read-passage") return readPassage(btn);
     if (btn.dataset.locale) return send("interface", btn.dataset.locale);
     if (btn.id === "expand-art") return one("#art").showModal();
     if (btn.id === "close-art") return one("#art").close();
@@ -157,6 +216,7 @@
     new MutationObserver(() => {
       const screen = one("#screen");
       if (!screen) return;
+      updateReader();
       document.documentElement.lang = screen.lang;
       one("#lab").lang = screen.lang;
       one("#busy button").textContent = strings().cancel;
