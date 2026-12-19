@@ -46,7 +46,13 @@ Each language offers five CEFR courses and two school tracks. Every course has t
 
 ## Fifteen more languages
 
-The development version on GitHub adds 300 courses in 15 optional editions. Each download contains 20 courses, 240 units and 240 open practice assessments with German instructions. Language review and classroom trials are pending. The Latin edition focuses on reading and translation. Recording is available only in the three bundled languages.
+DaF, EFL and FLE have been editorially reviewed. The 15 additional editions
+adapt situations and exercises from those courses using machine translation
+and locally hosted language models. Their language review and classroom
+trials are still pending. The [course notes](https://boulingua.github.io/website/about/)
+describe the approach used by CTTIR, including the [KISSKI service at GWDG](https://kisski.gwdg.de/leistungen/2-02-llm-service/).
+
+The development version on GitHub adds 300 courses in 15 optional editions. Each download contains 20 courses, 240 units and 240 open practice assessments with German instructions. The Latin edition focuses on reading and translation. Recording is available only in the three bundled languages.
 
 In the reading step, **Read with device voice** appears when the browser reports a matching local voice. It reads the passage only. Computer pronunciation may vary. These editions do not include reviewed recordings.
 
