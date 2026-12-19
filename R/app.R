@@ -77,7 +77,9 @@ app_server <- function(catalog, progress, db = NULL, interface = NULL) {
     state$gpu <- FALSE
     state$model <- ""
     state$speech <- speech_ready(capacity())
-    last <- DBI::dbGetQuery(con, "SELECT unit,phase FROM bookmark WHERE slot='last'")
+    slot <- bookmark_slot(catalog$courses)
+    last <- DBI::dbGetQuery(con, "SELECT unit,phase FROM bookmark
+      WHERE slot IN (?, 'last') ORDER BY (slot = 'last') LIMIT 1", params = list(slot))
     if (nrow(last) && any(catalog$steps$unit == last$unit & catalog$steps$phase == last$phase)) {
       state$unit <- last$unit
       state$phase <- last$phase
@@ -104,7 +106,7 @@ app_server <- function(catalog, progress, db = NULL, interface = NULL) {
       fetch_drafts(con, f[f$phase == state$phase & state$view == "learn", , drop = FALSE])
     }
     change <- function() {
-      bookmark(con, state$unit, state$phase)
+      bookmark(con, state$unit, state$phase, slot)
       version(shiny::isolate(version()) + 1L)
     }
     output$pack <- shiny::downloadHandler(

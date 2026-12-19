@@ -74,3 +74,45 @@ test_that("the interface slider keeps course, draft, confidence and bookmark", {
   expect_equal(study_plan("daf-a1", path, interface = "fr")$action[1],
                built_in("Mit dem Einstieg beginnen", messages("fr")))
 })
+
+test_that("a standalone course and the full catalogue keep independent bookmarks", {
+  path <- tempfile()
+  db <- tempfile(fileext = ".sqlite")
+  on.exit(unlink(c(path, db)))
+  export_course(db, "daf-a1")
+  bundled <- read_catalog()
+  single <- read_catalog(db)
+  old <- open_record(path)
+  bookmark(old, single$units$unit[3], "input")
+  DBI::dbDisconnect(old)
+  shiny::testServer(app_server(single, path, db), {
+    session$flushReact()
+    expect_equal(state$unit, single$units$unit[3])
+    expect_equal(state$phase, "input")
+    f <- fields()
+    session$setInputs(event = list(action = "phase", value = "practise", version = version(),
+      answers = stats::setNames(as.list(rep("draft", nrow(f))), f$field), spoken = list()))
+    expect_equal(state$phase, "practise")
+  })
+  shiny::testServer(app_server(bundled, path), {
+    session$flushReact()
+    expect_equal(state$unit, single$units$unit[3])
+    expect_equal(state$phase, "input")
+    expect_true(all(fields()$answer == "draft"))
+  })
+  shiny::testServer(app_server(single, path, db), {
+    session$flushReact()
+    expect_equal(state$phase, "practise")
+  })
+})
+
+test_that("long answers opt out of browser completion and spellchecking", {
+  data <- lesson("daf-a1", 1)
+  row <- data$fields[data$fields$phase == "input", ][1L, ]
+  row$answer <- ""
+  row$spoken <- FALSE
+  markup <- as.character(field_view(row, data.frame(), FALSE, FALSE, messages("en")))
+  expect_match(markup, '<textarea')
+  expect_match(markup, 'autocomplete="off"')
+  expect_match(markup, 'spellcheck="false"')
+})

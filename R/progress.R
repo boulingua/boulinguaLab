@@ -40,9 +40,18 @@ open_record <- function(path) {
   })
 }
 
-bookmark <- function(con, unit, phase) {
-  DBI::dbExecute(con, "INSERT OR REPLACE INTO bookmark VALUES ('last',?,?)",
-                 params = list(unit, phase))
+# Keep each catalogue's reading position in the existing bookmark table.
+# Older versions saved a single position in the "last" slot.
+bookmark_slot <- function(courses) {
+  if (nrow(courses) == 1L) return(paste0("course:", courses$course))
+  repos <- unique(courses$repo)
+  if (length(repos) == 1L) return(paste0("edition:", repos))
+  "library"
+}
+
+bookmark <- function(con, unit, phase, slot = "last") {
+  DBI::dbExecute(con, "INSERT OR REPLACE INTO bookmark VALUES (?,?,?)",
+                 params = list(slot, unit, phase))
 }
 
 fetch_drafts <- function(con, fields) {

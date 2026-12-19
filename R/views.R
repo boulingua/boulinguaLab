@@ -101,6 +101,7 @@ field_view <- function(f, history, speech, model, ui = messages("en")) {
   } else {
     tags$textarea(id = id, dir = "auto", rows = if (f$kind == "note") 3 else 5, maxlength = "5000",
                   'data-field' = f$field, 'data-spoken' = if (f$spoken) "1" else "0",
+                  autocomplete = "off", spellcheck = "false",
                   placeholder = ui$write, f$answer)
   }
   feedback <- sub[nzchar(sub$feedback), ]
@@ -157,7 +158,8 @@ unit_view <- function(data, phase, fields, h, plan, lang, speech, model,
   progress <- plan[plan$unit == info$unit, ]
   can_review <- phase %in% c("practise", "apply", "exam", "words")
   tags$article(
-    if (!lang %in% interfaces) tags$p(class = "hint", ui$practiceNote),
+    if (!lang %in% interfaces) tags$div(class = "hint",
+      ui$practiceNote, tags$details(tags$summary(ui$editionSources), tags$p(ui$editionMethod))),
     tags$div(class = "mast",
       tags$div(tags$div(class = "kicker", paste(ui$unit, info$number, "\u00b7", info$level)),
         tags$h1(lang = if (lang %in% interfaces) lang else "de", info$title),

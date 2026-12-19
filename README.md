@@ -64,7 +64,7 @@ In the reading step, **Read with device voice** appears when the browser reports
 | Latin | lle | Norwegian | nsf | Russian | rki |
 | Spanish | ele | Turkish | tfl | Ukrainian | ufl |
 
-Download one edition while connected. Keep its file to return to the course offline. The app checks the file against the edition shipped in the package. Learner records remain separate.
+Download one edition while connected. Keep its file to return to the course offline. The bundled catalogue, each additional edition and each single-course export remember their own last lesson and activity. Drafts and submitted work still follow the same exercise across files. The app checks the file against the edition shipped in the package. Learner records remain separate.
 
 ~~~r
 library(boulinguaLab)

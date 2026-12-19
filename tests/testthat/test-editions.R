@@ -43,3 +43,31 @@ test_that("a local reader can target only the marked passage", {
   expect_false(grepl("read-passage", html))
   expect_error(practice_text("Unknown format", "es"))
 })
+
+test_that("only adapted lessons show the localized sources and review notice", {
+  data <- lesson("daf-a1", 1)
+  plan <- data.frame(unit = data$info$unit, done = 0, total = 1, completed = FALSE)
+  markup <- function(lang, ui) as.character(unit_view(data, "activate",
+    data.frame(), data.frame(), plan, lang, FALSE, FALSE, ui))
+  for (language in interfaces) {
+    ui <- messages(language)
+    text <- markup("es", ui)
+    expect_match(text, ui$practiceNote, fixed = TRUE)
+    expect_match(text, "DaF")
+    expect_match(text, "EFL")
+    expect_match(text, "FLE")
+    expect_match(text, "CTTIR")
+    expect_match(text, "KISSKI")
+    expect_false(grepl("KISSKI", markup(language, ui), fixed = TRUE))
+  }
+})
+
+test_that("optional editions and single courses use distinct positions", {
+  two <- data.frame(repo = c("ele", "ele"), course = c("ele-a1", "ele-a2"))
+  other <- data.frame(repo = c("ils", "ils"), course = c("ils-a1", "ils-a2"))
+  slots <- c(bookmark_slot(two), bookmark_slot(other),
+             bookmark_slot(two[1L, ]), bookmark_slot(two[2L, ]),
+             bookmark_slot(rbind(two, other)))
+  expect_identical(anyDuplicated(slots), 0L)
+  expect_identical(bookmark_slot(two), bookmark_slot(two[2:1, ]))
+})
